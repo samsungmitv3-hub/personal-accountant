@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Personal Accountant" />
@@ -118,7 +118,17 @@
       font-size: 16px;
       line-height: 1.38;
       -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      touch-action: manipulation;
       overflow-x: hidden;
+    }
+
+    /* >= 16px font on ALL inputs so iOS Safari never auto-zooms */
+    input, select, textarea, button {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      color: inherit;
+      touch-action: manipulation;
     }
 
     /* >= 16px font on ALL inputs so iOS Safari never auto-zooms */
@@ -1944,7 +1954,7 @@
       background: var(--surface-input);
       border-radius: 10px;
       padding: 6px 10px;
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 600;
       text-align: right;
       color: var(--text);
@@ -3848,18 +3858,13 @@
           '<line x1="12" y1="19" x2="12" y2="22"/>' +
         '</svg>';
 
-      const DONE_ICON_SVG =
-        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">' +
-          '<polyline points="20 6 9 17 4 12"/>' +
-        '</svg>';
-
       function setMicButtonsListening(listening, holding) {
         if (!dockMicBtn) return;
         dockMicBtn.classList.toggle('listening', Boolean(listening && !holding));
         dockMicBtn.classList.toggle('holding', Boolean(listening && holding));
-        dockMicBtn.innerHTML = listening && !holding ? DONE_ICON_SVG : MIC_ICON_SVG;
-        dockMicBtn.setAttribute('aria-label', listening ? (holding ? 'Release to finish' : 'Done speaking') : 'Hold to speak');
-        dockMicBtn.setAttribute('title', listening ? (holding ? 'Release to finish' : 'Tap when done') : 'Press and hold to speak');
+        dockMicBtn.innerHTML = MIC_ICON_SVG;
+        dockMicBtn.setAttribute('aria-label', holding ? 'Release to finish' : 'Hold to speak');
+        dockMicBtn.setAttribute('title', holding ? 'Release to finish' : 'Press and hold to speak');
       }
 
       function showVoiceListeningBanner(text, useLiveMeter) {
@@ -3977,6 +3982,18 @@
         hideVoiceBanner();
       }
 
+      function stopAndSendAudioRecording() {
+        clearTimeout(maxTimeoutTimer);
+        if (activeMediaRecorder && activeMediaRecorder.state === 'recording') {
+          try {
+            activeMediaRecorder.stop();
+          } catch (err) {
+            cleanupRecognition();
+            hideVoiceBanner();
+          }
+        }
+      }
+
       function stopListening() {
         isHoldingMic = false;
         setMicButtonsListening(isListening, false);
@@ -4078,19 +4095,7 @@
         await handleParsedEntriesResult(localEntries, clean, false);
       }
 
-      function stopAndSendAudioRecording() {
-        clearTimeout(maxTimeoutTimer);
-        if (activeMediaRecorder && activeMediaRecorder.state === 'recording') {
-          try {
-            activeMediaRecorder.stop();
-          } catch (err) {
-            cleanupRecognition();
-            hideVoiceBanner();
-          }
-        }
-      }
-
-      function startMicLevelMonitor(stream, onAutoSilence) {
+      function startMicLevelMonitor(stream) {
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx || !voiceWaveformEl) return;
@@ -4105,11 +4110,6 @@
           const bars = voiceWaveformEl.querySelectorAll('span');
           const multipliers = [0.65, 1.0, 0.85, 0.6];
 
-          const startedAt = Date.now();
-          let speechFrames = 0;
-          let heardSpeech = false;
-          let silenceStartedAt = 0;
-
           function tick() {
             if (!isListening || !activeAudioCtx) return;
             analyser.getByteFrequencyData(data);
@@ -4122,25 +4122,6 @@
             for (let b = 0; b < bars.length; b++) {
               const h = Math.max(5, Math.min(20, Math.round(5 + (avg / 90) * 15 * multipliers[b])));
               bars[b].style.height = h + 'px';
-            }
-
-            // While holding the mic button, never cut off early; only auto-stop on silence in tap mode
-            const elapsed = Date.now() - startedAt;
-            if (!isHoldingMic && elapsed > 450) {
-              if (avg > 22) {
-                speechFrames++;
-                if (speechFrames >= 4) {
-                  heardSpeech = true;
-                }
-                silenceStartedAt = 0;
-              } else if (heardSpeech && elapsed > 2400) {
-                if (!silenceStartedAt) {
-                  silenceStartedAt = Date.now();
-                } else if (Date.now() - silenceStartedAt > 1900) {
-                  if (typeof onAutoSilence === 'function') onAutoSilence();
-                  return;
-                }
-              }
             }
 
             meterRafId = requestAnimationFrame(tick);
@@ -4171,10 +4152,12 @@
             }
           });
 
-          // If user already released or cancelled while permission prompt was open
-          if (cancelledByUser) {
+          // If user released finger or cancelled during the browser mic permission prompt
+          if (cancelledByUser || !isHoldingMic) {
             stream.getTracks().forEach(function (t) { t.stop(); });
             cancelledByUser = false;
+            isHoldingMic = false;
+            showToast('Mic ready — press and hold to speak');
             return;
           }
 
@@ -4202,17 +4185,10 @@
           const recordingStartedAt = Date.now();
           activeMediaRecorder = rec;
           isListening = true;
-          setMicButtonsListening(true, isHoldingMic);
-          showVoiceListeningBanner(
-            isHoldingMic ? '🎙️ Hold & speak… release to finish' : '🎙️ Listening… speak now, then tap ✓',
-            true
-          );
+          setMicButtonsListening(true, true);
+          showVoiceListeningBanner('🎙️ Hold & speak… release to finish', true);
 
-          startMicLevelMonitor(stream, function () {
-            if (isListening && !isHoldingMic) {
-              stopAndSendAudioRecording();
-            }
-          });
+          startMicLevelMonitor(stream);
 
           rec.ondataavailable = function (e) {
             if (e.data && e.data.size > 0) {
@@ -4232,7 +4208,7 @@
             const blob = new Blob(chunks, { type: actualMime });
             if (blob.size === 0 || (durationMs < 250 && blob.size < 100)) {
               hideVoiceBanner();
-              showToast('Hold mic button while speaking, then release');
+              showToast('Press & hold mic to speak, then release');
               return;
             }
             showVoiceThinkingBanner('✨ AI understanding your voice…');
@@ -4276,7 +4252,7 @@
 
           maxTimeoutTimer = setTimeout(function () {
             stopAndSendAudioRecording();
-          }, 25000);
+          }, 30000);
         } catch (err) {
           cleanupRecognition();
           if (fallbackToSpeechRec && SpeechRecognitionAPI) {
@@ -4307,11 +4283,8 @@
 
           let finalCommitted = '';
           isListening = true;
-          setMicButtonsListening(true, isHoldingMic);
-          showVoiceListeningBanner(
-            isHoldingMic ? '🎙️ Hold & speak… release to finish' : '🎙️ Listening… speak now, then tap ✓',
-            false
-          );
+          setMicButtonsListening(true, true);
+          showVoiceListeningBanner('🎙️ Hold & speak… release to finish', false);
 
           rec.onresult = function (event) {
             let interim = '';
@@ -4329,18 +4302,7 @@
               quickInputEl.value = latestTranscript;
               syncClearButton();
               updateLiveParsePreview();
-              const suffix = isHoldingMic ? 'Release to finish' : 'Tap ✓ when done';
-              showVoiceListeningBanner('“' + latestTranscript + '” · ' + suffix, false);
-            }
-
-            // Only auto-stop after silence if user tapped instead of holding
-            clearTimeout(silenceFinishTimer);
-            if (!isHoldingMic) {
-              silenceFinishTimer = setTimeout(function () {
-                if (isListening && !isHoldingMic && latestTranscript) {
-                  finalizeVoiceInput(latestTranscript);
-                }
-              }, 2100);
+              showVoiceListeningBanner('“' + latestTranscript + '” · Release to finish', false);
             }
           };
 
@@ -4381,17 +4343,16 @@
         }
       }
 
-      function startListening(asHold) {
+      function startListening() {
         if (activeTab !== 'home') {
           switchTab('home');
         }
 
         if (isListening) {
-          stopListening();
-          return;
+          cleanupRecognition();
         }
 
-        isHoldingMic = Boolean(asHold);
+        isHoldingMic = true;
         cancelledByUser = false;
         latestTranscript = '';
 
@@ -4411,19 +4372,13 @@
       function handleMicPressStart(e) {
         if (e && e.type === 'mousedown' && e.button !== 0) return;
         if (e && e.cancelable) e.preventDefault();
-
-        // If already open in tap mode, tapping again finishes immediately
-        if (isListening && !isHoldingMic) {
-          stopListening();
-          return;
-        }
-
         if (isHoldingMic) return;
+
         pressStartedAt = Date.now();
         if (navigator.vibrate) {
           try { navigator.vibrate(15); } catch (err) {}
         }
-        startListening(true);
+        startListening();
       }
 
       function handleMicPressRelease() {
@@ -4431,25 +4386,20 @@
         const holdDuration = Date.now() - pressStartedAt;
         isHoldingMic = false;
 
-        // If user did a quick tap (< 260ms), smoothly stay in tap-to-finish mode instead of failing
-        if (holdDuration < 260) {
-          setMicButtonsListening(true, false);
-          showVoiceListeningBanner(
-            latestTranscript
-              ? '“' + latestTranscript + '” · Tap ✓ when done'
-              : '🎙️ Listening… speak now, then tap ✓',
-            Boolean(activeMediaRecorder)
-          );
+        // Ignore brief accidental single taps instead of latching open
+        if (holdDuration < 280) {
+          cancelListening();
+          showToast('Hold mic button to speak, release when done');
           return;
         }
 
-        // Add a short 180ms tail buffer so the final syllable on release isn't clipped
+        // Short 220ms tail buffer so the final syllable isn't clipped on release
         setMicButtonsListening(true, false);
         showVoiceThinkingBanner('Finishing…');
         clearTimeout(releaseTailTimer);
         releaseTailTimer = setTimeout(function () {
           stopListening();
-        }, 180);
+        }, 220);
       }
 
       function syncClearButton() {
@@ -5754,6 +5704,11 @@
       /* ============================================================
          EVENT LISTENERS & INITIALIZATION
       ============================================================ */
+      // Prevent iOS Safari pinch-to-zoom gestures so the app stays locked at 100% scale
+      document.addEventListener('gesturestart', function (e) {
+        e.preventDefault();
+      }, { passive: false });
+
       window.addEventListener('scroll', function () {
         if (!scrollTicking) {
           scrollTicking = true;
