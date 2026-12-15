@@ -1439,12 +1439,26 @@
     }
 
     /* ============================================================
-       INSIGHTS TAB — FROSTED GLASS BUBBLE CLUSTER & WHITE SHEET
+       INSIGHTS TAB — LIQUID GLASS RING & CASHFLOW ANALYTICS CARD
     ============================================================ */
     .insights-blue-stage {
       background: linear-gradient(180deg, var(--sapphire-top) 0%, var(--sapphire-mid) 62%, var(--sapphire-bot) 100%);
       color: #FFFFFF;
-      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 34px;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 38px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .insights-blue-stage::before {
+      content: "";
+      position: absolute;
+      top: -50px;
+      right: -40px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.26) 0%, transparent 70%);
+      pointer-events: none;
     }
 
     .insights-top-nav {
@@ -1452,6 +1466,8 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 12px;
+      position: relative;
+      z-index: 2;
     }
 
     .insights-nav-title {
@@ -1468,8 +1484,9 @@
       padding: 4px;
       border-radius: var(--radius-pill);
       background: rgba(255, 255, 255, 0.15);
-      margin-bottom: 8px;
+      margin-bottom: 12px;
       overflow: hidden;
+      z-index: 2;
     }
 
     .insights-glass-pills .seg-btn {
@@ -1481,59 +1498,178 @@
       color: var(--sapphire-top);
     }
 
-    .bubble-stage {
+    .analytics-hero-stage {
       position: relative;
-      height: 290px;
+      z-index: 2;
       width: 100%;
+    }
+
+    .analytics-glass-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.09) 100%);
+      border: 0.5px solid rgba(255, 255, 255, 0.34);
+      border-top: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 26px;
+      padding: 16px;
+      box-shadow:
+        0 16px 36px rgba(4, 14, 38, 0.24),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.45);
+    }
+
+    .analytics-ring-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .donut-ring-box {
+      position: relative;
+      width: 142px;
+      height: 142px;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .glass-bubble {
+    .donut-ring-svg {
+      width: 142px;
+      height: 142px;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .donut-seg-arc {
+      cursor: pointer;
+      transition: stroke-width 0.22s ease, opacity 0.22s ease;
+    }
+
+    .donut-center-info {
       position: absolute;
+      inset: 22px;
       border-radius: 50%;
-      border: 0.5px solid rgba(255, 255, 255, 0.38);
-      border-top: 1.5px solid rgba(255, 255, 255, 0.85);
-      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.14) 60%, rgba(255, 255, 255, 0.06) 100%);
-      color: #FFFFFF;
+      background: rgba(6, 24, 61, 0.34);
+      border: 0.5px solid rgba(255, 255, 255, 0.22);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 8px;
-      cursor: pointer;
-      box-shadow: 0 10px 22px rgba(4, 14, 38, 0.22), inset 0 2px 5px rgba(255, 255, 255, 0.42);
-      will-change: transform;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 4px;
+      pointer-events: none;
     }
 
-    .glass-bubble.selected {
-      border-color: #FFFFFF;
-      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35), 0 14px 28px rgba(4, 14, 38, 0.32);
-    }
-
-    .bubble-emoji {
+    .donut-center-emoji {
       font-size: 18px;
+      line-height: 1.1;
       margin-bottom: 2px;
     }
 
-    .bubble-name {
-      font-size: 10.5px;
-      font-weight: 600;
-      line-height: 1.15;
-      max-width: 90%;
+    .donut-center-pct {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+
+    .donut-center-sub {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.74);
+      max-width: 78px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      opacity: 0.9;
+      margin-top: 2px;
     }
 
-    .bubble-pct {
-      font-size: 13px;
+    .analytics-flow-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .flow-glass-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 0.5px solid rgba(255, 255, 255, 0.20);
+      border-top: 0.5px solid rgba(255, 255, 255, 0.38);
+    }
+
+    .flow-tile-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.80);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .flow-tile-val {
+      font-size: 13.5px;
       font-weight: 800;
-      margin-top: 1px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .analytics-cat-pills {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.18);
+      scrollbar-width: none;
+    }
+
+    .analytics-cat-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .analytics-cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 0.5px solid rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.14s ease, border-color 0.18s ease;
+    }
+
+    .analytics-cat-pill:active {
+      transform: scale(0.95);
+    }
+
+    .analytics-cat-pill.selected {
+      background: #FFFFFF;
+      color: var(--sapphire-top);
+      border-color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(4, 14, 38, 0.24);
+    }
+
+    .analytics-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
     }
 
     .insights-white-sheet {
@@ -2602,7 +2738,7 @@
           <button type="button" class="seg-btn" data-period="all">All Time</button>
         </div>
 
-        <div class="bubble-stage" id="donutChartWrap"></div>
+        <div class="analytics-hero-stage" id="donutChartWrap"></div>
       </div>
 
       <div class="insights-white-sheet">
@@ -3100,7 +3236,14 @@
           emoji: '🚆',
           color: '#2563EB',
           bg: 'rgba(37, 99, 235, 0.14)',
-          keywords: ['auto', 'cab', 'taxi', 'uber', 'ola', 'rapido', 'bus', 'train', 'metro', 'petrol', 'fuel', 'diesel', 'bunk', 'fastag', 'parking', 'toll', 'flight', 'ticket', 'travel', 'commute', 'ride']
+          keywords: ['auto', 'cab', 'taxi', 'uber', 'ola', 'rapido', 'bus', 'train', 'metro', 'fastag', 'parking', 'toll', 'flight', 'ticket', 'travel', 'commute', 'ride']
+        },
+        {
+          id: 'Fuel',
+          emoji: '⛽',
+          color: '#0891B2',
+          bg: 'rgba(8, 145, 178, 0.14)',
+          keywords: ['fuel', 'petrol', 'diesel', 'cng', 'ev charge', 'ev charging', 'bunk', 'petrol pump', 'gas station', 'hpcl', 'bpcl', 'iocl', 'indian oil', 'shell', 'nayara', 'refuel', 'tank full', 'full tank']
         },
         {
           id: 'Groceries',
@@ -3158,7 +3301,7 @@
         { type: 'expense', amount: 100, note: 'Auto / Cab', category: 'Transport' },
         { type: 'expense', amount: 200, note: 'Lunch', category: 'Food & Drink' },
         { type: 'expense', amount: 500, note: 'Groceries', category: 'Groceries' },
-        { type: 'expense', amount: 1000, note: 'Fuel', category: 'Transport' }
+        { type: 'expense', amount: 1000, note: 'Fuel', category: 'Fuel' }
       ];
 
       /* ============================================================
@@ -4807,6 +4950,7 @@
         let totalSpent = 0;
         let totalIncome = 0;
         const catTotals = {};
+        const catCounts = {};
         const dayTotals = {};
         const payTotals = { UPI: 0, Cash: 0, Card: 0 };
 
@@ -4817,6 +4961,7 @@
           } else {
             totalSpent += amt;
             catTotals[tx.category] = (catTotals[tx.category] || 0) + amt;
+            catCounts[tx.category] = (catCounts[tx.category] || 0) + 1;
             dayTotals[tx.date] = (dayTotals[tx.date] || 0) + amt;
             const pm = tx.paymentMode || 'UPI';
             payTotals[pm] = (payTotals[pm] || 0) + amt;
@@ -4835,6 +4980,7 @@
             return {
               category: c,
               amount: catTotals[c],
+              count: catCounts[c] || 0,
               pct: totalSpent > 0 ? (catTotals[c] / totalSpent) * 100 : 0
             };
           })
@@ -4852,45 +4998,100 @@
         document.getElementById('kpiHighDay').textContent = formatMoney(highDay);
         document.getElementById('kpiTxCount').textContent = String(scoped.length);
 
-        // Render Frosted Glass Bubbles
-        const bubbleWrap = document.getElementById('donutChartWrap');
+        // Render Liquid Glass Ring & Cashflow Analytics Card
+        const ringCardWrap = document.getElementById('donutChartWrap');
+        const netFlow = totalIncome - totalSpent;
+        const netColor = netFlow >= 0 ? '#7DD3FC' : '#FDA4AF';
+
         if (sortedCats.length === 0) {
-          bubbleWrap.innerHTML =
-            '<div style="text-align:center; color:rgba(255,255,255,0.85); padding:20px;">' +
-              '<div style="font-size:32px; margin-bottom:6px;">🫧</div>' +
-              '<div style="font-weight:700;">No expenses in this period</div>' +
-              '<div style="font-size:12.5px; opacity:0.75;">Add an expense to see category bubbles</div>' +
+          ringCardWrap.innerHTML =
+            '<div class="analytics-glass-card" style="text-align:center; padding:26px 18px;">' +
+              '<div style="font-size:32px; margin-bottom:6px;">📊</div>' +
+              '<div style="font-weight:800; font-size:15.5px; margin-bottom:4px;">No Expenses in This Period</div>' +
+              '<div style="font-size:12.5px; color:rgba(255,255,255,0.78);">Log an expense to see your category ring and cashflow breakdown</div>' +
             '</div>';
         } else {
-          const topBubbles = sortedCats.slice(0, 6);
-          const positions = [
-            { top: '52%', left: '62%' },
-            { top: '28%', left: '28%' },
-            { top: '72%', left: '28%' },
-            { top: '22%', left: '72%' },
-            { top: '52%', left: '16%' },
-            { top: '82%', left: '68%' }
-          ];
-          const maxAmt = topBubbles[0].amount || 1;
-          bubbleWrap.innerHTML = topBubbles.map(function (item, i) {
+          const radius = 54;
+          const circumference = 2 * Math.PI * radius;
+          const gapPx = sortedCats.length > 1 ? 4 : 0;
+          let cumulativeOffset = 0;
+
+          const arcsSvg = sortedCats.map(function (item) {
             const meta = getCategoryMeta(item.category);
-            const ratio = Math.sqrt(item.amount / maxAmt);
-            const size = Math.round(74 + ratio * 58);
-            const pos = positions[i] || { top: '50%', left: '50%' };
+            const rawLen = (item.pct / 100) * circumference;
+            const segLen = Math.max(4, rawLen - gapPx);
+            const isSelected = highlightedCategory === item.category;
+            const isDimmed = highlightedCategory && !isSelected;
+            const strokeW = isSelected ? 17 : 13;
+            const opacity = isDimmed ? 0.34 : 1;
+            const dashArray = segLen.toFixed(2) + ' ' + circumference.toFixed(2);
+            const dashOffset = (-cumulativeOffset).toFixed(2);
+            cumulativeOffset += rawLen;
+
+            return (
+              '<circle class="donut-seg-arc" data-rcat="' + escapeHtml(item.category) + '" ' +
+                'cx="71" cy="71" r="' + radius + '" fill="none" ' +
+                'stroke="' + meta.color + '" stroke-width="' + strokeW + '" ' +
+                'stroke-linecap="round" stroke-dasharray="' + dashArray + '" ' +
+                'stroke-dashoffset="' + dashOffset + '" style="opacity:' + opacity + ';" />'
+            );
+          }).join('');
+
+          const activeItem = highlightedCategory
+            ? sortedCats.find(function (c) { return c.category === highlightedCategory; })
+            : null;
+          const activeMeta = activeItem ? getCategoryMeta(activeItem.category) : null;
+          const centerEmoji = activeMeta ? activeMeta.emoji : '💳';
+          const centerPct = activeItem ? Math.round(activeItem.pct) + '%' : sortedCats.length + ' Cat';
+          const centerLabel = activeItem ? activeItem.category.split(' ')[0] : 'SPENDING';
+
+          const pillsHtml = sortedCats.map(function (item) {
+            const meta = getCategoryMeta(item.category);
             const sel = highlightedCategory === item.category ? ' selected' : '';
             return (
-              '<button type="button" class="glass-bubble' + sel + '" data-bcat="' + escapeHtml(item.category) + '" ' +
-                'style="width:' + size + 'px; height:' + size + 'px; top:' + pos.top + '; left:' + pos.left + '; transform:translate(-50%, -50%)' + (sel ? ' scale(1.08)' : '') + ';">' +
-                '<span class="bubble-emoji">' + meta.emoji + '</span>' +
-                '<span class="bubble-name">' + escapeHtml(item.category) + '</span>' +
-                '<span class="bubble-pct tabular">' + Math.round(item.pct) + '%</span>' +
+              '<button type="button" class="analytics-cat-pill' + sel + '" data-pcat="' + escapeHtml(item.category) + '">' +
+                '<span class="analytics-pill-dot" style="background:' + meta.color + ';"></span>' +
+                '<span>' + escapeHtml(item.category) + '</span>' +
+                '<span class="tabular" style="opacity:0.75;">' + Math.round(item.pct) + '%</span>' +
               '</button>'
             );
           }).join('');
 
-          bubbleWrap.querySelectorAll('.glass-bubble').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              const cat = this.getAttribute('data-bcat');
+          ringCardWrap.innerHTML =
+            '<div class="analytics-glass-card">' +
+              '<div class="analytics-ring-row">' +
+                '<div class="donut-ring-box">' +
+                  '<svg class="donut-ring-svg" viewBox="0 0 142 142" aria-label="Category spending breakdown">' +
+                    '<circle cx="71" cy="71" r="' + radius + '" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="13" />' +
+                    arcsSvg +
+                  '</svg>' +
+                  '<div class="donut-center-info">' +
+                    '<span class="donut-center-emoji">' + centerEmoji + '</span>' +
+                    '<span class="donut-center-pct tabular">' + centerPct + '</span>' +
+                    '<span class="donut-center-sub">' + escapeHtml(centerLabel) + '</span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="analytics-flow-col">' +
+                  '<div class="flow-glass-tile">' +
+                    '<span class="flow-tile-label" style="color:#6EE7B7;">↙ Income</span>' +
+                    '<span class="flow-tile-val tabular" style="color:#6EE7B7;">+' + formatMoney(totalIncome) + '</span>' +
+                  '</div>' +
+                  '<div class="flow-glass-tile">' +
+                    '<span class="flow-tile-label" style="color:#FDA4AF;">↗ Spent</span>' +
+                    '<span class="flow-tile-val tabular" style="color:#FDA4AF;">-' + formatMoney(totalSpent) + '</span>' +
+                  '</div>' +
+                  '<div class="flow-glass-tile">' +
+                    '<span class="flow-tile-label">✦ Net</span>' +
+                    '<span class="flow-tile-val tabular" style="color:' + netColor + ';">' + (netFlow >= 0 ? '+' : '') + formatMoney(netFlow) + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="analytics-cat-pills">' + pillsHtml + '</div>' +
+            '</div>';
+
+          ringCardWrap.querySelectorAll('[data-rcat], [data-pcat]').forEach(function (el) {
+            el.addEventListener('click', function () {
+              const cat = this.getAttribute('data-rcat') || this.getAttribute('data-pcat');
               highlightedCategory = highlightedCategory === cat ? null : cat;
               renderInsights();
             });
@@ -4905,10 +5106,10 @@
           topCardsEl.innerHTML = sortedCats.slice(0, 2).map(function (item) {
             const meta = getCategoryMeta(item.category);
             return (
-              '<div class="top-cat-card" data-tcat="' + escapeHtml(item.category) + '">' +
+              '<div class="top-cat-card" data-tcat="' + escapeHtml(item.category) + '" style="border-left: 3.5px solid ' + meta.color + ';">' +
                 '<div class="top-cat-head">' +
-                  '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(item.category) + '</span>' +
-                  '<span>' + meta.emoji + '</span>' +
+                  '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + meta.emoji + ' ' + escapeHtml(item.category) + '</span>' +
+                  '<span class="tabular" style="font-size:11px; font-weight:700; color:' + meta.color + ';">' + Math.round(item.pct) + '%</span>' +
                 '</div>' +
                 '<div class="top-cat-val tabular">' + formatMoney(item.amount) + '</div>' +
               '</div>'
