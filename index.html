@@ -252,6 +252,20 @@
       transform: scale(0.93);
     }
 
+    .sticky-glass-mic-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .sticky-glass-mic-btn.listening {
+      background: linear-gradient(135deg, #E11D48, #F43F5E);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.5);
+      animation: micPulse 1.3s infinite ease-in-out;
+    }
+
     /* ============================================================
        ROYAL SAPPHIRE SPLIT-CANVAS HERO & STACKED GLASS CARDS
     ============================================================ */
@@ -491,7 +505,7 @@
 
     .pill-action-row {
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: repeat(2, 1fr);
       align-items: center;
       gap: 10px;
       margin-bottom: 14px;
@@ -518,29 +532,57 @@
       transform: scale(0.96);
     }
 
-    .action-center-mic {
-      width: 48px;
-      height: 48px;
+    .action-pill-btn.income-pill {
+      background: var(--income-soft);
+      border-color: rgba(22, 163, 74, 0.28);
+      color: var(--income);
+    }
+
+    .action-pill-btn.expense-pill {
+      background: var(--expense-soft);
+      border-color: rgba(225, 29, 72, 0.26);
+      color: var(--expense);
+    }
+
+    .pill-icon-dot {
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
-      border: 0.5px solid rgba(255, 255, 255, 0.5);
-      background: linear-gradient(135deg, var(--sapphire-mid), var(--sapphire-bot));
-      color: #FFFFFF;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(15, 67, 153, 0.28);
-      transition: transform 0.14s ease;
+      flex-shrink: 0;
     }
 
-    .action-center-mic:active {
-      transform: scale(0.92);
+    .income-pill .pill-icon-dot {
+      background: var(--income);
+      color: #FFFFFF;
     }
 
-    .action-center-mic.listening,
-    .mic-btn.listening {
-      background: linear-gradient(135deg, #E11D48, #F43F5E);
-      box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.18);
+    .expense-pill .pill-icon-dot {
+      background: var(--expense);
+      color: #FFFFFF;
+    }
+
+    .hero-flow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+    }
+
+    .hero-flow-badge.inc {
+      color: #6EE7B7;
+    }
+
+    .hero-flow-badge.exp {
+      color: #FDA4AF;
+    }
+
+    .dock-mic-btn.listening {
+      background: linear-gradient(135deg, #E11D48, #F43F5E) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.22) !important;
       animation: micPulse 1.3s infinite ease-in-out;
     }
 
@@ -601,25 +643,6 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-    }
-
-    .mic-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      border: none;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      cursor: pointer;
-      transition: transform 0.14s ease;
-    }
-
-    .mic-btn:active {
-      transform: scale(0.93);
     }
 
     .parse-btn {
@@ -915,11 +938,15 @@
     }
 
     .seg-btn.active.expense {
-      color: var(--expense);
+      background: var(--expense);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(225, 29, 72, 0.28);
     }
 
     .seg-btn.active.income {
-      color: var(--income);
+      background: var(--income);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.28);
     }
 
     .tx-group {
@@ -1020,11 +1047,26 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 14px;
+      padding: 12px 14px 12px 16px;
       background: var(--surface);
       cursor: pointer;
       will-change: transform;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease;
+    }
+
+    .tx-row-content::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      bottom: 10px;
+      width: 3.5px;
+      border-radius: 0 4px 4px 0;
+      background: var(--expense);
+    }
+
+    .tx-row-content.income::before {
+      background: var(--income);
     }
 
     .tx-row.swiping .tx-row-content {
@@ -1107,14 +1149,37 @@
       font-size: 15px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
+      padding: 3px 8px;
+      border-radius: 8px;
     }
 
     .tx-amount.expense {
-      color: var(--text);
+      color: var(--expense);
+      background: var(--expense-soft);
     }
 
     .tx-amount.income {
       color: var(--income);
+      background: var(--income-soft);
+    }
+
+    .type-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .type-tag.income {
+      color: var(--income);
+      background: var(--income-soft);
+    }
+
+    .type-tag.expense {
+      color: var(--expense);
+      background: var(--expense-soft);
     }
 
     .ios-chevron {
@@ -1679,6 +1744,29 @@
       display: inline-block;
     }
 
+    .dock-mic-btn {
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      border-radius: 50%;
+      border: 0.5px solid rgba(255, 255, 255, 0.55);
+      background: linear-gradient(135deg, var(--sapphire-mid), var(--sapphire-bot));
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      box-shadow:
+        0 6px 16px rgba(15, 67, 153, 0.28),
+        inset 0 1px 2px rgba(255, 255, 255, 0.55);
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+
+    .dock-mic-btn:active {
+      transform: scale(0.92);
+    }
+
     /* ============================================================
        MODALS, POPUP DIALOGS, SHEETS & iOS ACTION SHEET
     ============================================================ */
@@ -1777,8 +1865,8 @@
     }
 
     .hero-amount-box {
-      background: var(--surface-input);
-      border: 0.5px solid var(--border);
+      background: var(--expense-soft);
+      border: 1px solid rgba(225, 29, 72, 0.24);
       border-radius: 18px;
       padding: 15px 16px;
       margin-bottom: 12px;
@@ -1786,6 +1874,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .hero-amount-box.is-income {
+      background: var(--income-soft);
+      border-color: rgba(22, 163, 74, 0.26);
     }
 
     .hero-amount-caption {
@@ -1793,8 +1887,12 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--text-secondary);
+      color: var(--expense);
       margin-bottom: 4px;
+    }
+
+    .hero-amount-box.is-income .hero-amount-caption {
+      color: var(--income);
     }
 
     .hero-amount-row {
@@ -1808,8 +1906,12 @@
     .hero-currency-prefix {
       font-size: 28px;
       font-weight: 700;
-      color: var(--text-secondary);
+      color: var(--expense);
       line-height: 1;
+    }
+
+    .hero-amount-box.is-income .hero-currency-prefix {
+      color: var(--income);
     }
 
     .hero-amount-field {
@@ -1821,10 +1923,14 @@
       font-size: 38px !important;
       font-weight: 800;
       letter-spacing: -0.03em;
-      color: var(--text);
+      color: var(--expense);
       outline: none;
       padding: 0;
       font-variant-numeric: tabular-nums;
+    }
+
+    .hero-amount-box.is-income .hero-amount-field {
+      color: var(--income);
     }
 
     .ios-form-group {
@@ -2048,12 +2154,12 @@
         <span id="stickyNavTitle">Personal Accountant</span>
       </div>
       <div class="sticky-nav-actions">
-        <button type="button" class="sticky-glass-pill-btn" id="stickyMicBtn" aria-label="Voice input">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <button type="button" class="sticky-glass-pill-btn sticky-glass-mic-btn" id="stickyMicBtn" aria-label="Voice input" title="Voice input">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
           </svg>
-          <span>Speak</span>
         </button>
         <button type="button" class="sticky-glass-pill-btn" id="stickyAddBtn" aria-label="Add entry">
           <span>+ Add</span>
@@ -2075,7 +2181,7 @@
                 <circle cx="20" cy="38" r="2.2" fill="#0F4399"/>
                 <line x1="26" y1="38" x2="35" y2="38" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round"/>
                 <circle cx="46" cy="44" r="11" fill="#FBBF24" stroke="#06183D" stroke-width="2.2"/>
-                <path d="M46 38.5V49.5M43.2 41.2C43.2 39.9 44.4 39.2 46 39.2C47.6 39.2 48.8 39.9 48.8 41.1C48.8 42.3 47.7 42.9 46 43.3C44.3 43.7 43.1 44.3 43.1 45.7C43.1 47 44.3 47.8 46 47.8C47.7 47.8 48.9 47 48.9 45.7" stroke="#06183D" stroke-width="2" stroke-linecap="round"/>
+                <path d="M42 39.2H50M42 42.4H50M44.5 39.2C47.1 39.2 48.4 40.5 48.4 42.4C48.4 44.3 46.8 45.5 42.6 45.5L48.8 50" stroke="#06183D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
             <div class="hero-brand-text">
@@ -2102,9 +2208,9 @@
           <div class="hero-balance-label">Net Balance</div>
           <div class="hero-balance-amount tabular" id="monthNetBalance">₹0<span class="amt-dec">.00</span></div>
           <button type="button" class="hero-trend-pill" id="heroSummaryPill">
-            <span>↗ Today: <strong id="todayTotal" class="tabular">₹0</strong></span>
-            <span style="opacity:0.55;">•</span>
-            <span>Month: <strong id="monthExpenseTotal" class="tabular">₹0</strong></span>
+            <span class="hero-flow-badge inc">↙ Income: <strong id="monthIncomeTotal" class="tabular">₹0</strong></span>
+            <span style="opacity:0.45;">•</span>
+            <span class="hero-flow-badge exp">↗ Expense: <strong id="monthExpenseTotal" class="tabular">₹0</strong></span>
           </button>
         </div>
 
@@ -2114,7 +2220,8 @@
           <div class="card-stack-front">
             <div class="glass-card-row">
               <div class="glass-card-meta">
-                <span>•••• 2026</span>
+                <span>TODAY: <strong id="todayTotal" class="tabular" style="color:#FDA4AF;">₹0</strong></span>
+                <span style="opacity:0.45;">•</span>
                 <span id="budgetBadgeText">NO BUDGET SET</span>
               </div>
               <span class="glass-card-badge">LEDGER</span>
@@ -2134,26 +2241,22 @@
 
       <div class="lower-sheet">
         <div class="pill-action-row">
-          <button type="button" class="action-pill-btn" id="quickIncomeBtn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/>
-            </svg>
-            <span>Income</span>
+          <button type="button" class="action-pill-btn income-pill" id="quickIncomeBtn">
+            <span class="pill-icon-dot" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="17" y1="7" x2="7" y2="17"/><polyline points="17 17 7 17 7 7"/>
+              </svg>
+            </span>
+            <span>+ Income</span>
           </button>
 
-          <button type="button" class="action-center-mic" id="centerMicBtn" aria-label="Voice input" title="Speak expense">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-              <line x1="12" y1="19" x2="12" y2="22"/>
-            </svg>
-          </button>
-
-          <button type="button" class="action-pill-btn" id="quickExpenseBtn">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
-            </svg>
-            <span>Expense</span>
+          <button type="button" class="action-pill-btn expense-pill" id="quickExpenseBtn">
+            <span class="pill-icon-dot" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
+              </svg>
+            </span>
+            <span>- Expense</span>
           </button>
         </div>
 
@@ -2164,7 +2267,7 @@
                 type="text"
                 id="quickInput"
                 class="quick-input"
-                placeholder='Speak or type "Coffee 120 UPI"'
+                placeholder='Tap navbar mic or type "Coffee 120 UPI"'
                 enterkeyhint="done"
                 autocomplete="off"
                 autocorrect="off"
@@ -2172,13 +2275,6 @@
               />
               <button type="button" id="quickClearBtn" class="quick-clear-btn" style="display:none;" aria-label="Clear text">✕</button>
             </div>
-            <button type="button" id="micBtn" class="mic-btn" aria-label="Start voice input" title="Speak expense">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                <line x1="12" y1="19" x2="12" y2="22"/>
-              </svg>
-            </button>
             <button type="button" id="parseBtn" class="parse-btn">Add</button>
           </div>
 
@@ -2313,7 +2409,7 @@
           <div class="settings-row">
             <div class="settings-row-left">
               <span class="settings-icon-badge" style="background:#16A34A;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h12"/><path d="M6 9.5h12"/><path d="M9.5 5c3.2 0 5.5 1.8 5.5 4.5S12.7 14 9.5 14H6l8.5 6.5"/></svg>
               </span>
               <div class="settings-row-label">
                 <span class="settings-row-title">Currency</span>
@@ -2518,9 +2614,11 @@
         </svg>
         <span class="tab-label">Insights</span>
       </button>
-      <button type="button" class="tab-btn" id="dockQuickAddBtn" aria-label="Quick add entry" title="New Entry">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      <button type="button" class="dock-mic-btn" id="dockMicBtn" aria-label="Voice input" title="Speak expense">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="22"/>
         </svg>
       </button>
       <button type="button" class="tab-btn" data-tab="settings" aria-label="Settings">
@@ -2542,12 +2640,12 @@
       </div>
 
       <div class="segmented" role="group" aria-label="Transaction type">
-        <button type="button" class="seg-btn active expense" data-type="expense" id="typeExpenseBtn">Expense</button>
-        <button type="button" class="seg-btn income" data-type="income" id="typeIncomeBtn">Income</button>
+        <button type="button" class="seg-btn active expense" data-type="expense" id="typeExpenseBtn">- Expense</button>
+        <button type="button" class="seg-btn income" data-type="income" id="typeIncomeBtn">+ Income</button>
       </div>
 
-      <div class="hero-amount-box">
-        <span class="hero-amount-caption">Amount</span>
+      <div class="hero-amount-box" id="reviewAmountBox">
+        <span class="hero-amount-caption" id="reviewAmountCaption">Expense Amount</span>
         <div class="hero-amount-row">
           <span class="hero-currency-prefix" id="reviewCurrencyPrefix">₹</span>
           <input type="text" inputmode="decimal" id="entryAmount" class="hero-amount-field" placeholder="0" aria-label="Amount" />
@@ -2595,11 +2693,11 @@
         <button type="button" class="ios-nav-text-btn primary" id="editNavSaveBtn">Done</button>
       </div>
       <div class="segmented">
-        <button type="button" class="seg-btn" data-etype="expense" id="editTypeExpense">Expense</button>
-        <button type="button" class="seg-btn" data-etype="income" id="editTypeIncome">Income</button>
+        <button type="button" class="seg-btn" data-etype="expense" id="editTypeExpense">- Expense</button>
+        <button type="button" class="seg-btn" data-etype="income" id="editTypeIncome">+ Income</button>
       </div>
-      <div class="hero-amount-box">
-        <span class="hero-amount-caption">Amount</span>
+      <div class="hero-amount-box" id="editAmountBox">
+        <span class="hero-amount-caption" id="editAmountCaption">Expense Amount</span>
         <div class="hero-amount-row">
           <span class="hero-currency-prefix" id="editCurrencyPrefix">₹</span>
           <input type="text" inputmode="decimal" id="editAmount" class="hero-amount-field" aria-label="Amount" />
@@ -2829,11 +2927,12 @@
           <rect x="14" y="12" width="30" height="40" rx="5.5" fill="#FFFFFF"/>
           <rect x="19" y="17" width="20" height="7" rx="2" fill="#DBEAFE"/>
           <circle cx="45" cy="44" r="11" fill="#FBBF24" stroke="#06183D" stroke-width="2.2"/>
+          <path d="M41 39.2H49M41 42.4H49M43.5 39.2C46.1 39.2 47.4 40.5 47.4 42.4C47.4 44.3 45.8 45.5 41.6 45.5L47.8 50" fill="none" stroke="#06183D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>`;
 
         const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
-        const favLink = document.getElementById('appFavicon');
-        if (favLink) favLink.href = svgDataUrl;
+        const faviconEl = document.getElementById('appFavicon');
+        if (faviconEl) faviconEl.href = svgDataUrl;
 
         try {
           const canvas = document.createElement('canvas');
@@ -2843,13 +2942,13 @@
           const img = new Image();
           img.onload = function () {
             ctx.drawImage(img, 0, 0, 180, 180);
-            const touchLink = document.getElementById('appleTouchIcon');
-            if (touchLink) touchLink.href = canvas.toDataURL('image/png');
+            const touchEl = document.getElementById('appleTouchIcon');
+            if (touchEl) touchEl.href = canvas.toDataURL('image/png');
           };
           img.src = svgDataUrl;
-        } catch (e) {
-          const touchLink = document.getElementById('appleTouchIcon');
-          if (touchLink) touchLink.href = svgDataUrl;
+        } catch (err) {
+          const touchEl = document.getElementById('appleTouchIcon');
+          if (touchEl) touchEl.href = svgDataUrl;
         }
       }
 
@@ -2858,660 +2957,629 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (err) {
           console.warn('localStorage save failed:', err);
-          showToast('Storage full or unavailable');
         }
       }
 
-      /* ============================================================
-         DATE & SPLIT-DECIMAL FORMAT HELPERS
-      ============================================================ */
-      function getTodayISO() {
+      function getCurrencySymbol() {
+        return CURRENCIES[state.settings.currency] || '₹';
+      }
+
+      function formatMoney(num, showDecimals) {
+        const sym = getCurrencySymbol();
+        const val = Number(num) || 0;
+        const abs = Math.abs(val);
+        const sign = val < 0 ? '-' : '';
+        const locale = state.settings.currency === 'INR' ? 'en-IN' : 'en-US';
+        const hasFraction = Math.abs(abs - Math.round(abs)) > 0.001;
+        const decimals = typeof showDecimals === 'boolean' ? (showDecimals ? 2 : 0) : (hasFraction ? 2 : 0);
+        const formatted = abs.toLocaleString(locale, {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+        return sign + sym + formatted;
+      }
+
+      function formatSplitMoney(num) {
+        const sym = getCurrencySymbol();
+        const val = Number(num) || 0;
+        const abs = Math.abs(val);
+        const sign = val < 0 ? '-' : '';
+        const locale = state.settings.currency === 'INR' ? 'en-IN' : 'en-US';
+        const fixed = abs.toFixed(2);
+        const parts = fixed.split('.');
+        const intFormatted = Number(parts[0]).toLocaleString(locale);
+        return sign + sym + intFormatted + '<span class="amt-dec">.' + parts[1] + '</span>';
+      }
+
+      function todayISO() {
         const d = new Date();
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, '0');
         const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
+        return y + '-' + m + '-' + day;
       }
 
-      function getYesterdayISO() {
+      function yesterdayISO() {
         const d = new Date();
         d.setDate(d.getDate() - 1);
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, '0');
         const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
+        return y + '-' + m + '-' + day;
       }
 
-      function formatCurrency(num, showSign = false, type = 'expense') {
-        const sym = CURRENCIES[state.settings.currency] || '₹';
-        const val = Math.abs(Number(num) || 0);
-        const formatted = Number.isInteger(val)
-          ? val.toLocaleString(state.settings.currency === 'INR' ? 'en-IN' : 'en-US')
-          : val.toLocaleString(state.settings.currency === 'INR' ? 'en-IN' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        if (showSign) {
-          return type === 'income' ? `+${sym}${formatted}` : `-${sym}${formatted}`;
-        }
-        return `${num < 0 ? '-' : ''}${sym}${formatted}`;
-      }
-
-      function formatSplitDecimalHtml(num, allowNegative = false) {
-        const sym = CURRENCIES[state.settings.currency] || '₹';
-        const n = Number(num) || 0;
-        const sign = allowNegative && n < 0 ? '-' : '';
-        const absVal = Math.abs(n);
-        const fixed = absVal.toFixed(2);
-        const [intPart, decPart] = fixed.split('.');
-        const intFormatted = Number(intPart).toLocaleString(state.settings.currency === 'INR' ? 'en-IN' : 'en-US');
-        return `${sign}${sym}${intFormatted}<span class="amt-dec">.${decPart}</span>`;
-      }
-
-      function formatDateHeader(iso) {
-        const today = getTodayISO();
-        const yesterday = getYesterdayISO();
-        if (iso === today) return 'Today';
-        if (iso === yesterday) return 'Yesterday';
-        const [y, m, d] = iso.split('-').map(Number);
-        const dt = new Date(y, m - 1, d);
-        return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      function formatDateLabel(iso) {
+        if (!iso) return 'Today';
+        if (iso === todayISO()) return 'Today';
+        if (iso === yesterdayISO()) return 'Yesterday';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
       }
 
       function getCategoryMeta(catId) {
-        return CATEGORIES.find(c => c.id === catId) || CATEGORIES[CATEGORIES.length - 1];
+        return CATEGORIES.find(function (c) { return c.id === catId; }) || CATEGORIES[CATEGORIES.length - 1];
       }
 
       function escapeHtml(str) {
-        return String(str || '').replace(/[&<>"']/g, s => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[s]));
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       /* ============================================================
-         SMART NATURAL-LANGUAGE PARSER
+         THEME & TYPOGRAPHY
       ============================================================ */
-      function wordsToNumbers(text) {
-        const units = {
-          zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
-          ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
-          sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19
-        };
-        const tens = {
-          twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90
-        };
-        const small = Object.assign({}, units, tens);
-        const scale = { hundred: 100, thousand: 1000, lakh: 100000 };
+      function applyTheme() {
+        const pref = state.settings.theme || 'light';
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = pref === 'dark' || (pref === 'system' && prefersDark);
+        document.documentElement.classList.toggle('dark', isDark);
 
-        // Convert shorthand like "2k" or "1.5k" into "2000" / "1500"
-        const preScaled = text.replace(/\b(\d+(?:\.\d+)?)\s*k\b/gi, (_, num) => String(Math.round(parseFloat(num) * 1000)));
-        const tokens = preScaled.split(/\s+/);
+        const meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', isDark ? '#040E26' : '#06183D');
+
+        const icon = document.getElementById('themeIcon');
+        if (icon) {
+          icon.innerHTML = isDark
+            ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/>'
+            : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        }
+      }
+
+      function applyFontStyle() {
+        const style = state.settings.fontStyle || 'modern';
+        const stacks = {
+          modern: '"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif',
+          rounded: '"SF Pro Rounded", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif',
+          serif: '"New York", "Iowan Old Style", Georgia, serif',
+          mono: '"SF Mono", "JetBrains Mono", ui-monospace, monospace'
+        };
+        document.documentElement.style.setProperty('--font-sans', stacks[style] || stacks.modern);
+      }
+
+      /* ============================================================
+         TOAST, MODALS & iOS ACTION SHEET
+      ============================================================ */
+      function showToast(msg, undoFn) {
+        const toastEl = document.getElementById('toast');
+        const textEl = document.getElementById('toastText');
+        const undoBtn = document.getElementById('toastUndoBtn');
+        if (!toastEl || !textEl) return;
+
+        textEl.textContent = msg;
+        lastUndo = typeof undoFn === 'function' ? undoFn : null;
+        if (undoBtn) {
+          undoBtn.style.display = lastUndo ? 'inline-block' : 'none';
+        }
+        toastEl.classList.add('show');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+          lastUndo = null;
+        }, 4200);
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+      }
+
+      function askConfirm(title, desc, okLabel, onConfirm) {
+        document.getElementById('confirmActionTitle').textContent = title;
+        document.getElementById('confirmActionDesc').textContent = desc;
+        document.getElementById('confirmActionOk').textContent = okLabel || 'Confirm';
+        pendingConfirmCallback = onConfirm;
+        openModal('confirmActionModal');
+      }
+
+      /* ============================================================
+         SMART NATURAL-LANGUAGE EXPENSE & VOICE PARSER
+      ============================================================ */
+      const WORD_NUMS = {
+        zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5,
+        six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+        eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15,
+        sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+        twenty: 20, thirty: 30, forty: 40, fifty: 50,
+        sixty: 60, seventy: 70, eighty: 80, ninety: 90
+      };
+
+      function normalizeSpokenNumbers(text) {
+        let s = ' ' + text.toLowerCase() + ' ';
+
+        // Convert shorthand like "1.5k" or "2k" -> "1500" / "2000"
+        s = s.replace(/\b(\d+(?:\.\d+)?)\s*k\b/gi, function (_, n) {
+          return String(Math.round(parseFloat(n) * 1000));
+        });
+
+        // Convert colloquial Indian English hundreds like "one fifty" -> 150, "two twenty" -> 220
+        s = s.replace(/\b(one|two|three|four|five|six|seven|eight|nine)\s+(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:\s+(one|two|three|four|five|six|seven|eight|nine))?\b/gi, function (_, h, t, u) {
+          const hundreds = (WORD_NUMS[h.toLowerCase()] || 0) * 100;
+          const tens = WORD_NUMS[t.toLowerCase()] || 0;
+          const units = u ? (WORD_NUMS[u.toLowerCase()] || 0) : 0;
+          return String(hundreds + tens + units);
+        });
+
+        // Convert multi-word numbers ("two hundred fifty", "five thousand", "fifty")
+        const tokens = s.trim().split(/\s+/);
         const out = [];
-        let i = 0;
+        let acc = 0;
+        let current = 0;
+        let inNumber = false;
 
-        while (i < tokens.length) {
-          const clean = tokens[i].toLowerCase().replace(/[^a-z-]/g, '');
-          if (clean in small || clean in scale || (clean.includes('-') && clean.split('-').every(p => p in small))) {
-            let total = 0;
-            let current = 0;
-            let matched = false;
-            let lastWasSingleDigit = false;
-
-            while (i < tokens.length) {
-              const t = tokens[i].toLowerCase().replace(/[^a-z-]/g, '');
-              if (t === 'and' && matched) { i++; continue; }
-
-              if (t.includes('-')) {
-                const parts = t.split('-');
-                if (parts.every(p => p in small)) {
-                  let hyphenVal = 0;
-                  parts.forEach(p => hyphenVal += small[p]);
-                  // Handle spoken shorthand like "one twenty-five" -> 125
-                  if (lastWasSingleDigit && current >= 1 && current <= 9 && hyphenVal >= 10) {
-                    current = current * 100 + hyphenVal;
-                  } else {
-                    current += hyphenVal;
-                  }
-                  lastWasSingleDigit = false;
-                  matched = true;
-                  i++;
-                  continue;
-                }
-              }
-
-              // Handle colloquial spoken hundreds: "one fifty" -> 150, "two twenty" -> 220, "three eighty" -> 380
-              if (lastWasSingleDigit && current >= 1 && current <= 9 && t in tens) {
-                current = current * 100 + tens[t];
-                lastWasSingleDigit = false;
-                matched = true;
-                i++;
-                continue;
-              }
-
-              if (t in small) {
-                current += small[t];
-                lastWasSingleDigit = (t in units && units[t] >= 1 && units[t] <= 9);
-                matched = true;
-                i++;
-              } else if (t === 'hundred') {
-                current = (current || 1) * 100;
-                lastWasSingleDigit = false;
-                matched = true;
-                i++;
-              } else if (t === 'thousand' || t === 'lakh') {
-                total += (current || 1) * scale[t];
-                current = 0;
-                lastWasSingleDigit = false;
-                matched = true;
-                i++;
-              } else {
-                break;
-              }
-            }
-            if (matched) {
-              out.push(String(total + current));
-            }
+        for (let i = 0; i < tokens.length; i++) {
+          const clean = tokens[i].replace(/[^a-z0-9.]/g, '');
+          if (WORD_NUMS.hasOwnProperty(clean)) {
+            current += WORD_NUMS[clean];
+            inNumber = true;
+          } else if (clean === 'hundred' && inNumber) {
+            current = (current || 1) * 100;
+          } else if (clean === 'thousand' && inNumber) {
+            acc += (current || 1) * 1000;
+            current = 0;
+          } else if ((clean === 'lakh' || clean === 'lac') && inNumber) {
+            acc += (current || 1) * 100000;
+            current = 0;
+          } else if (clean === 'and' && inNumber) {
+            continue;
           } else {
+            if (inNumber) {
+              out.push(String(acc + current));
+              acc = 0;
+              current = 0;
+              inNumber = false;
+            }
             out.push(tokens[i]);
-            i++;
           }
+        }
+        if (inNumber) {
+          out.push(String(acc + current));
         }
         return out.join(' ');
       }
 
-      function parseNaturalInput(rawText) {
-        let text = String(rawText || '').trim();
-        if (!text) return null;
-
-        const normalized = wordsToNumbers(text);
+      function parseQuickEntry(rawInput) {
+        const raw = String(rawInput || '').trim();
+        const normalized = normalizeSpokenNumbers(raw);
         const lower = normalized.toLowerCase();
 
-        const incomeWords = ['income', 'salary', 'received', 'got', 'earned', 'refund', 'credit', 'credited', 'bonus', 'cashback', 'freelance', 'payout'];
-        const isIncome = incomeWords.some(w => new RegExp(`\\b${w}\\b`, 'i').test(lower));
-        const type = isIncome ? 'income' : 'expense';
-
-        let payment = state.settings.defaultPayment || 'UPI';
-        if (/\b(upi|gpay|google pay|phonepe|phone pe|paytm|bhim|cred|amazon pay)\b/i.test(lower)) payment = 'UPI';
-        else if (/\b(cash|wallet|by hand)\b/i.test(lower)) payment = 'Cash';
-        else if (/\b(credit card|debit card|card|swipe)\b/i.test(lower)) payment = 'Card';
-
-        let date = getTodayISO();
-        if (/\b(yesterday|last night)\b/i.test(lower)) date = getYesterdayISO();
-
-        let amount = null;
-        const amountRegex = /(?:₹|rs\.?|rupees?|inr|\$|dollars?|bucks|€|euros?|£|pounds?)?\s*(\d{1,3}(?:,\d{2,3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)\s*(?:₹|rs\.?|rupees?|inr|\$|dollars?|bucks|€|euros?|£|pounds?)?/gi;
-        const matches = [...normalized.matchAll(amountRegex)];
-        if (matches.length > 0) {
-          const numStr = matches[0][1].replace(/,/g, '');
-          const parsedNum = parseFloat(numStr);
-          if (!isNaN(parsedNum) && parsedNum > 0) {
-            amount = parsedNum;
-          }
+        // 1. Detect transaction type
+        let type = 'expense';
+        if (/\b(received|salary|income|bonus|freelance|refund|cashback|credited|earned|payout|got|profit)\b/i.test(lower)) {
+          type = 'income';
         }
 
-        let category = isIncome ? 'Income / Salary' : 'Other';
-        if (!isIncome) {
-          for (const cat of CATEGORIES) {
+        // 2. Detect date
+        let date = todayISO();
+        if (/\b(yesterday|last night)\b/i.test(lower)) {
+          date = yesterdayISO();
+        } else if (/\bday before yesterday\b/i.test(lower)) {
+          const d = new Date();
+          d.setDate(d.getDate() - 2);
+          date = d.toISOString().slice(0, 10);
+        }
+
+        // 3. Detect payment mode
+        let paymentMode = state.settings.defaultPayment || 'UPI';
+        if (/\b(upi|gpay|google pay|phonepe|paytm|bhim|qr|scan)\b/i.test(lower)) {
+          paymentMode = 'UPI';
+        } else if (/\b(cash|wallet|change|notes)\b/i.test(lower)) {
+          paymentMode = 'Cash';
+        } else if (/\b(card|credit|debit|swipe|visa|mastercard|rupay)\b/i.test(lower)) {
+          paymentMode = 'Card';
+        }
+
+        // 4. Extract amount
+        let amount = 0;
+        const amtMatch = normalized.match(/(?:₹|\$|€|£|¥|rs\.?|inr|rupees?)?\s*(\d+(?:,\d{2,3})*(?:\.\d{1,2})?)/i);
+        if (amtMatch) {
+          amount = parseFloat(amtMatch[1].replace(/,/g, '')) || 0;
+        }
+
+        // 5. Detect category via keywords
+        let category = type === 'income' ? 'Income / Salary' : 'Other';
+        if (type === 'expense') {
+          for (let i = 0; i < CATEGORIES.length; i++) {
+            const cat = CATEGORIES[i];
             if (cat.id === 'Income / Salary' || cat.id === 'Other') continue;
-            if (cat.keywords.some(kw => new RegExp(`\\b${kw}\\b`, 'i').test(lower))) {
-              category = cat.id;
-              break;
+            for (let k = 0; k < cat.keywords.length; k++) {
+              const kw = cat.keywords[k];
+              const re = new RegExp('\\b' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+              if (re.test(lower)) {
+                category = cat.id;
+                break;
+              }
             }
+            if (category !== 'Other') break;
           }
         }
 
+        // 6. Build clean note
         let note = normalized
-          .replace(/(?:₹|€|£|\$)/g, ' ')
-          .replace(/\b\d{1,3}(?:,\d{2,3})*(?:\.\d{1,2})?\b/g, ' ')
-          .replace(/\b(add|log|entry|expense|spent|paid|pay|bought|purchase|purchased|amount|of|for|on|at|to|from|in|by|via|through|using|with|my|the|a|an|rs\.?|rupees?|inr|dollars?|bucks|euros?|pounds?|today|yesterday|last night|upi|gpay|google pay|phonepe|phone pe|paytm|bhim|cred|amazon pay|cash|credit card|debit card|card)\b/gi, ' ')
+          .replace(/(?:₹|\$|€|£|¥|\brs\.?|\binr|\brupees?\b|\bbucks?\b)/gi, ' ')
+          .replace(/\b\d+(?:,\d{2,3})*(?:\.\d{1,2})?\b/g, ' ')
+          .replace(/\b(today|yesterday|last night|day before yesterday|via|by|through|using|with|paid|spent|for|on|to|from|in|upi|gpay|google pay|phonepe|paytm|bhim|cash|card|credit card|debit card)\b/gi, ' ')
           .replace(/\s+/g, ' ')
           .trim();
 
-        if (!note) {
-          note = category !== 'Other' ? category : (isIncome ? 'Income' : 'Expense');
-        } else {
+        if (note) {
           note = note.charAt(0).toUpperCase() + note.slice(1);
+        } else {
+          note = category === 'Other' ? (type === 'income' ? 'Income' : 'Expense') : category;
         }
 
-        return { type, amount: amount !== null ? String(amount) : '', note, category, payment, date };
+        return {
+          type: type,
+          amount: amount,
+          note: note,
+          category: category,
+          paymentMode: paymentMode,
+          date: date
+        };
       }
 
       /* ============================================================
-         iOS WEBKIT-SAFE VOICE RECOGNITION
+         VOICE INPUT ENGINE (iOS SAFARI & PWA SAFE — NAVBAR MIC ONLY)
       ============================================================ */
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
       let recognition = null;
       let isListening = false;
-      let finalTranscript = '';
-      let speechSilenceTimer = null;
-      let maxListenTimer = null;
-      let didFallbackLocale = false;
-      let listenStartedAt = 0;
+      let silenceTimer = null;
+      let maxTimeoutTimer = null;
+      let latestTranscript = '';
+      let cancelledByUser = false;
 
-      const micBtn = document.getElementById('micBtn');
-      const centerMicBtn = document.getElementById('centerMicBtn');
-      const quickInput = document.getElementById('quickInput');
-      const voiceStatus = document.getElementById('voiceStatus');
-      const voiceWaveform = document.getElementById('voiceWaveform');
+      const dockMicBtn = document.getElementById('dockMicBtn');
+      const stickyMicBtn = document.getElementById('stickyMicBtn');
+      const voiceStatusEl = document.getElementById('voiceStatus');
       const voiceStatusText = document.getElementById('voiceStatusText');
+      const voiceWaveform = document.getElementById('voiceWaveform');
       const voiceCancelBtn = document.getElementById('voiceCancelBtn');
       const voiceStopBtn = document.getElementById('voiceStopBtn');
-      const liveParsePreview = document.getElementById('liveParsePreview');
+      const quickInputEl = document.getElementById('quickInput');
+      const quickClearBtn = document.getElementById('quickClearBtn');
+      const liveParsePreviewEl = document.getElementById('liveParsePreview');
 
-      function clearVoiceTimers() {
-        if (speechSilenceTimer) {
-          clearTimeout(speechSilenceTimer);
-          speechSilenceTimer = null;
+      function setMicActiveUI(active) {
+        if (dockMicBtn) dockMicBtn.classList.toggle('listening', active);
+        if (stickyMicBtn) stickyMicBtn.classList.toggle('listening', active);
+      }
+
+      function hideVoiceBanner() {
+        if (voiceStatusEl) {
+          voiceStatusEl.classList.remove('visible', 'error');
         }
-        if (maxListenTimer) {
-          clearTimeout(maxListenTimer);
-          maxListenTimer = null;
+        if (voiceCancelBtn) voiceCancelBtn.style.display = 'none';
+        if (voiceStopBtn) voiceStopBtn.style.display = 'none';
+      }
+
+      function showVoiceFallbackBanner(reasonMsg) {
+        if (!voiceStatusEl) return;
+        voiceStatusEl.classList.add('visible', 'error');
+        if (voiceWaveform) voiceWaveform.style.display = 'none';
+        if (voiceCancelBtn) voiceCancelBtn.style.display = 'none';
+        if (voiceStopBtn) voiceStopBtn.style.display = 'none';
+        voiceStatusText.textContent = reasonMsg;
+
+        if (quickInputEl) {
+          quickInputEl.focus();
         }
       }
 
       function cleanupRecognition() {
-        clearVoiceTimers();
+        isListening = false;
+        setMicActiveUI(false);
+        if (silenceTimer) {
+          clearTimeout(silenceTimer);
+          silenceTimer = null;
+        }
+        if (maxTimeoutTimer) {
+          clearTimeout(maxTimeoutTimer);
+          maxTimeoutTimer = null;
+        }
         if (recognition) {
           try {
-            recognition.onstart = null;
             recognition.onresult = null;
             recognition.onerror = null;
             recognition.onend = null;
-            recognition.onspeechend = null;
-            recognition.abort();
+            recognition.stop();
           } catch (e) {}
           recognition = null;
         }
-        isListening = false;
       }
 
-      function setVoiceUI(mode, msg) {
-        if (mode === 'idle') {
-          micBtn.classList.remove('listening');
-          if (centerMicBtn) centerMicBtn.classList.remove('listening');
-          micBtn.setAttribute('aria-label', 'Start voice input');
-          voiceStatus.classList.remove('visible', 'error');
-          voiceCancelBtn.style.display = 'none';
-          voiceStopBtn.style.display = 'none';
-        } else if (mode === 'listening') {
-          micBtn.classList.add('listening');
-          if (centerMicBtn) centerMicBtn.classList.add('listening');
-          micBtn.setAttribute('aria-label', 'Stop listening');
-          voiceStatus.classList.remove('error');
-          voiceStatus.classList.add('visible');
-          voiceWaveform.style.display = 'flex';
-          voiceCancelBtn.style.display = 'inline-block';
-          voiceStopBtn.style.display = 'inline-block';
-          voiceStatusText.textContent = msg || 'Listening… speak now';
-        } else if (mode === 'error') {
-          micBtn.classList.remove('listening');
-          if (centerMicBtn) centerMicBtn.classList.remove('listening');
-          voiceStatus.classList.add('visible', 'error');
-          voiceWaveform.style.display = 'none';
-          voiceCancelBtn.style.display = 'inline-block';
-          voiceStopBtn.style.display = 'none';
-          voiceStatusText.textContent = msg;
-        }
-      }
-
-      function focusKeyboardDictationFallback(reasonMsg) {
-        setVoiceUI('error', reasonMsg);
-        try {
-          quickInput.focus();
-        } catch (e) {}
-      }
-
-      function cancelListening() {
+      function finalizeVoiceInput(transcriptText) {
+        const clean = String(transcriptText || '').trim();
         cleanupRecognition();
-        setVoiceUI('idle');
-      }
+        hideVoiceBanner();
 
-      function finishListeningAndParse() {
-        clearVoiceTimers();
-        const captured = (finalTranscript || quickInput.value || '').trim();
-        if (recognition && isListening) {
-          try { recognition.stop(); } catch (e) {}
+        if (!clean || cancelledByUser) {
+          cancelledByUser = false;
+          return;
         }
-        isListening = false;
-        micBtn.classList.remove('listening');
-        if (centerMicBtn) centerMicBtn.classList.remove('listening');
-        voiceCancelBtn.style.display = 'none';
-        voiceStopBtn.style.display = 'none';
 
-        if (captured) {
-          setVoiceUI('idle');
+        quickInputEl.value = clean;
+        updateQuickClearVisibility();
+        updateLiveParsePreview();
+
+        const parsed = parseQuickEntry(clean);
+        if (state.settings.autoSaveVoice && parsed.amount > 0) {
+          addTransaction(parsed);
+          quickInputEl.value = '';
+          updateQuickClearVisibility();
           updateLiveParsePreview();
-          handleParseTrigger(captured, true);
+          showToast('Saved ' + formatMoney(parsed.amount) + ' · ' + parsed.note);
         } else {
-          setVoiceUI('idle');
+          openConfirmCard(parsed);
         }
       }
 
-      function startListening(overrideLocale) {
-        // Ensure Ledger tab is visible so user always sees the live voice feedback bar
-        if (activeTab !== 'home') {
-          switchToTab('home');
-        }
-
-        if (!SpeechRecognition) {
-          focusKeyboardDictationFallback('Tap the 🎤 mic on your iPhone keyboard below to speak your expense.');
-          return;
-        }
-
+      function startListening() {
         if (isListening) {
-          finishListeningAndParse();
+          finalizeVoiceInput(latestTranscript);
           return;
         }
 
-        cleanupRecognition();
-        if (!overrideLocale) didFallbackLocale = false;
+        // Switch to Ledger tab so live transcript is always visible
+        if (activeTab !== 'home') {
+          switchTab('home');
+        }
+
+        // Detect iOS Home Screen Standalone PWA where Apple disables Web SpeechRecognition
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isStandalone = window.navigator.standalone === true ||
+          window.matchMedia('(display-mode: standalone)').matches;
+
+        if (!SpeechRecognitionAPI || (isIOS && isStandalone)) {
+          showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your iPhone keyboard to dictate!');
+          return;
+        }
 
         try {
-          recognition = new SpeechRecognition();
-          recognition.continuous = false;
-          recognition.interimResults = true;
-          recognition.maxAlternatives = 1;
-          recognition.lang = overrideLocale || state.settings.locale || navigator.language || 'en-IN';
-          finalTranscript = '';
-          listenStartedAt = Date.now();
+          cleanupRecognition();
+          cancelledByUser = false;
+          latestTranscript = '';
 
-          recognition.onstart = function () {
+          const rec = new SpeechRecognitionAPI();
+          rec.lang = state.settings.locale || 'en-IN';
+          rec.continuous = false;
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
+          recognition = rec;
+
+          rec.onstart = function () {
             isListening = true;
-            listenStartedAt = Date.now();
-            setVoiceUI('listening', 'Listening… say e.g. "Coffee 120 UPI"');
-            clearVoiceTimers();
-            maxListenTimer = setTimeout(() => {
-              if (isListening) {
-                if ((finalTranscript || quickInput.value || '').trim()) {
-                  finishListeningAndParse();
-                } else {
-                  cleanupRecognition();
-                  setVoiceUI('error', 'No voice heard. Tap mic to retry or use iPhone keyboard 🎤 dictation.');
-                }
-              }
+            setMicActiveUI(true);
+            voiceStatusEl.classList.remove('error');
+            voiceStatusEl.classList.add('visible');
+            if (voiceWaveform) voiceWaveform.style.display = 'flex';
+            if (voiceCancelBtn) voiceCancelBtn.style.display = 'inline-block';
+            if (voiceStopBtn) voiceStopBtn.style.display = 'inline-block';
+            voiceStatusText.textContent = 'Listening… say e.g. "Coffee 120 UPI"';
+
+            maxTimeoutTimer = setTimeout(function () {
+              finalizeVoiceInput(latestTranscript);
             }, 12000);
           };
 
-          recognition.onresult = function (event) {
-            let builtFinal = '';
-            let builtInterim = '';
-            let lastFinalChunk = '';
-
+          rec.onresult = function (event) {
+            // Rebuild from index 0 to avoid iOS WebKit duplicate-word bug
+            const segments = [];
             for (let i = 0; i < event.results.length; i++) {
-              const res = event.results[i];
-              const transcript = (res[0] && res[0].transcript ? res[0].transcript : '').trim();
-              if (!transcript) continue;
-              if (res.isFinal) {
-                // Guard against iOS WebKit duplicate result entries
-                if (transcript.toLowerCase() !== lastFinalChunk.toLowerCase()) {
-                  builtFinal += transcript + ' ';
-                  lastFinalChunk = transcript;
-                }
-              } else {
-                builtInterim = transcript;
+              const part = (event.results[i][0] && event.results[i][0].transcript || '').trim();
+              if (part && segments[segments.length - 1] !== part) {
+                segments.push(part);
               }
             }
+            latestTranscript = segments.join(' ').trim();
 
-            finalTranscript = builtFinal.trim();
-            const combined = (finalTranscript + (builtInterim ? ' ' + builtInterim : '')).trim();
-
-            if (combined) {
-              quickInput.value = combined;
-              voiceStatusText.textContent = `“${combined}”`;
+            if (latestTranscript) {
+              voiceStatusText.textContent = '“' + latestTranscript + '”';
+              quickInputEl.value = latestTranscript;
+              updateQuickClearVisibility();
               updateLiveParsePreview();
             }
 
-            // Allow 2.1s pause so users can say "Coffee... 120... UPI" naturally without cutoff
-            if (speechSilenceTimer) clearTimeout(speechSilenceTimer);
-            speechSilenceTimer = setTimeout(() => {
-              if (isListening && (finalTranscript || quickInput.value || '').trim()) {
-                finishListeningAndParse();
-              }
+            if (silenceTimer) clearTimeout(silenceTimer);
+            silenceTimer = setTimeout(function () {
+              finalizeVoiceInput(latestTranscript);
             }, 2100);
           };
 
-          recognition.onspeechend = function () {
-            if (speechSilenceTimer) clearTimeout(speechSilenceTimer);
-            speechSilenceTimer = setTimeout(() => {
-              if (isListening) finishListeningAndParse();
-            }, 950);
-          };
-
-          recognition.onerror = function (event) {
-            const err = event && event.error ? event.error : 'unknown';
-            clearVoiceTimers();
-            isListening = false;
-
-            if (err === 'language-not-supported' && !didFallbackLocale) {
-              didFallbackLocale = true;
-              startListening(navigator.language || 'en-US');
+          rec.onerror = function (event) {
+            const errCode = event && event.error ? event.error : 'unknown';
+            cleanupRecognition();
+            if (errCode === 'aborted' || cancelledByUser) {
+              hideVoiceBanner();
               return;
             }
+            if (errCode === 'no-speech') {
+              hideVoiceBanner();
+              showToast('No speech heard — try again');
+              return;
+            }
+            showVoiceFallbackBanner('Browser mic unavailable (' + errCode + '). Use your iPhone Keyboard Dictation 🎤 below!');
+          };
 
-            if (err === 'not-allowed' || err === 'service-not-allowed') {
-              focusKeyboardDictationFallback('Safari mic blocked — tap the 🎤 mic on your iPhone keyboard below to speak!');
-            } else if (err === 'no-speech') {
-              setVoiceUI('error', 'No speech heard. Tap mic to retry or use iPhone keyboard 🎤 dictation.');
-            } else if (err === 'network') {
-              focusKeyboardDictationFallback('Speech service offline — use your iPhone keyboard 🎤 mic instead.');
-            } else if (err === 'aborted') {
-              setVoiceUI('idle');
-            } else {
-              focusKeyboardDictationFallback('Voice paused — tap the 🎤 mic on your iPhone keyboard to speak.');
+          rec.onend = function () {
+            if (isListening) {
+              finalizeVoiceInput(latestTranscript);
             }
           };
 
-          recognition.onend = function () {
-            clearVoiceTimers();
-            const wasListening = isListening;
-            const elapsedMs = Date.now() - listenStartedAt;
-            isListening = false;
-            micBtn.classList.remove('listening');
-            if (centerMicBtn) centerMicBtn.classList.remove('listening');
-            voiceCancelBtn.style.display = 'none';
-            voiceStopBtn.style.display = 'none';
-
-            const text = (finalTranscript || quickInput.value || '').trim();
-            if (wasListening && text && !voiceStatus.classList.contains('error')) {
-              setVoiceUI('idle');
-              updateLiveParsePreview();
-              handleParseTrigger(text, true);
-            } else if (wasListening && !text && elapsedMs < 550 && !voiceStatus.classList.contains('error')) {
-              // iOS Standalone Home Screen PWA often aborts SpeechRecognition immediately with empty text
-              focusKeyboardDictationFallback('iOS Home Screen mode: tap the 🎤 mic on your iPhone keyboard below to speak!');
-            } else if (!voiceStatus.classList.contains('error')) {
-              setVoiceUI('idle');
-            }
-          };
-
-          recognition.start();
+          rec.start();
         } catch (err) {
           cleanupRecognition();
-          focusKeyboardDictationFallback('Tap the 🎤 mic on your iPhone keyboard below to dictate your expense.');
+          showVoiceFallbackBanner('Use your iPhone Keyboard Dictation 🎤 in the box below!');
         }
       }
 
-      micBtn.addEventListener('click', () => startListening());
-      if (centerMicBtn) centerMicBtn.addEventListener('click', () => startListening());
-      const stickyMicBtn = document.getElementById('stickyMicBtn');
-      if (stickyMicBtn) stickyMicBtn.addEventListener('click', () => startListening());
-      voiceCancelBtn.addEventListener('click', cancelListening);
-      voiceStopBtn.addEventListener('click', finishListeningAndParse);
+      function updateQuickClearVisibility() {
+        if (!quickClearBtn || !quickInputEl) return;
+        quickClearBtn.style.display = quickInputEl.value.trim() ? 'inline-flex' : 'none';
+      }
 
       function updateLiveParsePreview() {
-        const raw = quickInput.value.trim();
-        const clearBtn = document.getElementById('quickClearBtn');
-        if (clearBtn) clearBtn.style.display = quickInput.value.length > 0 ? 'inline-flex' : 'none';
-        if (!raw) {
-          liveParsePreview.classList.remove('visible');
-          liveParsePreview.innerHTML = '';
+        if (!liveParsePreviewEl || !quickInputEl) return;
+        const val = quickInputEl.value.trim();
+        if (!val) {
+          liveParsePreviewEl.classList.remove('visible');
+          liveParsePreviewEl.innerHTML = '';
           return;
         }
-        const parsed = parseNaturalInput(raw);
-        if (!parsed || (!parsed.amount && parsed.note.length < 2)) {
-          liveParsePreview.classList.remove('visible');
-          return;
-        }
-        const meta = getCategoryMeta(parsed.category);
-        const numericAmt = parseFloat(String(parsed.amount).replace(/,/g, ''));
-        const hasValidAmt = !isNaN(numericAmt) && numericAmt > 0;
-        const amtText = hasValidAmt ? ` · <strong>${formatCurrency(numericAmt, true, parsed.type)}</strong>` : '';
-        liveParsePreview.innerHTML = `
-          <span class="live-parse-info">
-            <span>${meta.emoji}</span>
-            <span>${escapeHtml(parsed.note)}</span>
-            <span class="tabular">${amtText}</span>
-            <span style="color:var(--text-secondary);">· ${escapeHtml(parsed.payment)}</span>
-          </span>
-          <span class="live-parse-actions">
-            <span class="live-parse-cta">Edit</span>
-            ${hasValidAmt ? '<button type="button" class="live-parse-save-btn" id="quickOneTapSaveBtn">Save ✓</button>' : ''}
-          </span>
-        `;
-        liveParsePreview.classList.add('visible');
+        const p = parseQuickEntry(val);
+        const catMeta = getCategoryMeta(p.category);
+        const isInc = p.type === 'income';
+        const amtColor = isInc ? 'var(--income)' : 'var(--expense)';
+        const sign = isInc ? '+' : '-';
+        const amtText = p.amount > 0 ? sign + formatMoney(p.amount) : 'Enter amount';
+        liveParsePreviewEl.innerHTML =
+          '<div class="live-parse-info">' +
+            '<span class="type-tag ' + p.type + '">' + (isInc ? 'IN' : 'OUT') + '</span>' +
+            '<span>' + catMeta.emoji + '</span>' +
+            '<strong style="color:' + amtColor + ';">' + escapeHtml(amtText) + '</strong>' +
+            '<span style="color:var(--text-secondary);">· ' + escapeHtml(p.note) + ' (' + escapeHtml(p.paymentMode) + ')</span>' +
+          '</div>' +
+          '<div class="live-parse-actions">' +
+            '<span class="live-parse-cta">Review</span>' +
+            (p.amount > 0 ? '<button type="button" class="live-parse-save-btn" id="liveSaveDirectBtn" style="background:' + amtColor + ';">Save ✓</button>' : '') +
+          '</div>';
+        liveParsePreviewEl.classList.add('visible');
 
-        const oneTapBtn = document.getElementById('quickOneTapSaveBtn');
-        if (oneTapBtn) {
-          oneTapBtn.addEventListener('click', (e) => {
+        const directSaveBtn = document.getElementById('liveSaveDirectBtn');
+        if (directSaveBtn) {
+          directSaveBtn.addEventListener('click', function (e) {
             e.stopPropagation();
-            addTransaction({
-              type: parsed.type,
-              amount: numericAmt,
-              note: parsed.note,
-              category: parsed.category,
-              payment: parsed.payment,
-              date: parsed.date
-            });
-            quickInput.value = '';
-            setVoiceUI('idle');
-            updateLiveParsePreview();
-            showToast(`Saved ${parsed.note} (${formatCurrency(numericAmt, true, parsed.type)})`);
+            const parsed = parseQuickEntry(quickInputEl.value.trim());
+            if (parsed.amount > 0) {
+              addTransaction(parsed);
+              quickInputEl.value = '';
+              updateQuickClearVisibility();
+              updateLiveParsePreview();
+              showToast('Saved ' + formatMoney(parsed.amount) + ' · ' + parsed.note);
+            }
           });
         }
       }
-
-      quickInput.addEventListener('input', updateLiveParsePreview);
-      document.getElementById('quickClearBtn').addEventListener('click', () => {
-        quickInput.value = '';
-        updateLiveParsePreview();
-        quickInput.focus();
-      });
-      liveParsePreview.addEventListener('click', () => {
-        handleParseTrigger(quickInput.value, false);
-      });
-      document.getElementById('parseBtn').addEventListener('click', () => {
-        if (isListening) {
-          finishListeningAndParse();
-          return;
-        }
-        handleParseTrigger(quickInput.value, false);
-      });
-
-      quickInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          if (isListening) {
-            finishListeningAndParse();
-            return;
-          }
-          handleParseTrigger(quickInput.value, false);
-        }
-      });
 
       /* ============================================================
-         REVIEW CARD & TRANSACTION CREATION HELPERS
+         REVIEW ENTRY POPUP & TRANSACTION CRUD
       ============================================================ */
-      function handleParseTrigger(rawText, fromVoice = false) {
-        const cleaned = String(rawText || '').trim();
-        if (!cleaned) {
-          showToast('Say or type an expense first');
-          quickInput.focus();
-          return;
-        }
-
-        const parsed = parseNaturalInput(cleaned);
-        if (!parsed) {
-          showToast('Could not parse entry');
-          return;
-        }
-
-        const numericAmt = parseFloat(String(parsed.amount).replace(/,/g, ''));
-        if (fromVoice && state.settings.autoSaveVoice && !isNaN(numericAmt) && numericAmt > 0) {
-          addTransaction({
-            type: parsed.type,
-            amount: numericAmt,
-            note: parsed.note,
-            category: parsed.category,
-            payment: parsed.payment,
-            date: parsed.date
+      function handleParseTrigger() {
+        const val = quickInputEl.value.trim();
+        if (!val) {
+          openConfirmCard({
+            type: 'expense',
+            amount: 0,
+            note: '',
+            category: 'Food & Drink',
+            paymentMode: state.settings.defaultPayment || 'UPI',
+            date: todayISO()
           });
-          quickInput.value = '';
-          updateLiveParsePreview();
-          showToast(`Saved ${parsed.note} (${formatCurrency(numericAmt, true, parsed.type)})`);
           return;
         }
-
-        openConfirmCard(parsed, fromVoice ? 'Review Voice Entry' : 'Review Entry');
+        const parsed = parseQuickEntry(val);
+        openConfirmCard(parsed);
       }
 
-      function openConfirmCard(data, title = 'Review Entry') {
+      function openConfirmCard(presetDraft) {
         draft = Object.assign({
           type: 'expense',
-          amount: '',
+          amount: 0,
           note: '',
           category: 'Food & Drink',
-          payment: state.settings.defaultPayment || 'UPI',
-          date: getTodayISO()
-        }, data || {});
+          paymentMode: state.settings.defaultPayment || 'UPI',
+          date: todayISO()
+        }, presetDraft || {});
 
-        document.getElementById('confirmCardTitle').textContent = title;
-        const symEl = document.getElementById('reviewCurrencyPrefix');
-        if (symEl) symEl.textContent = (CURRENCIES[state.settings.currency] || '₹').trim();
-        document.getElementById('entryAmount').value = draft.amount || '';
-        document.getElementById('entryDate').value = draft.date || getTodayISO();
+        document.getElementById('reviewCurrencyPrefix').textContent = getCurrencySymbol();
+        document.getElementById('entryAmount').value = draft.amount > 0 ? String(draft.amount) : '';
         document.getElementById('entryNote').value = draft.note || '';
+        document.getElementById('entryDate').value = draft.date || todayISO();
 
         syncDraftTypeUI();
         renderCategoryChips();
         syncPaymentModeUI();
+        openModal('reviewModal');
 
-        const modal = document.getElementById('reviewModal');
-        modal.classList.add('open');
-        document.body.style.overflow = 'hidden';
-
-        if (!draft.amount) {
-          setTimeout(() => document.getElementById('entryAmount').focus(), 80);
-        }
+        setTimeout(function () {
+          const targetEl = draft && draft.amount > 0
+            ? document.getElementById('entryNote')
+            : document.getElementById('entryAmount');
+          if (targetEl) targetEl.focus();
+        }, 60);
       }
 
       function closeConfirmCard() {
-        const modal = document.getElementById('reviewModal');
-        modal.classList.remove('open');
-        document.body.style.overflow = '';
+        closeModal('reviewModal');
         draft = null;
       }
 
       function syncDraftTypeUI() {
         if (!draft) return;
+        const isInc = draft.type === 'income';
         const expBtn = document.getElementById('typeExpenseBtn');
         const incBtn = document.getElementById('typeIncomeBtn');
-        expBtn.classList.toggle('active', draft.type === 'expense');
-        incBtn.classList.toggle('active', draft.type === 'income');
+        expBtn.classList.toggle('active', !isInc);
+        incBtn.classList.toggle('active', isInc);
+
+        const box = document.getElementById('reviewAmountBox');
+        const cap = document.getElementById('reviewAmountCaption');
+        const saveBtn = document.getElementById('saveEntryBtn');
+        if (box) box.classList.toggle('is-income', isInc);
+        if (cap) cap.textContent = isInc ? 'Income Amount' : 'Expense Amount';
+        if (saveBtn) {
+          saveBtn.style.background = isInc ? 'var(--income)' : 'var(--expense)';
+          saveBtn.textContent = isInc ? 'Save Income' : 'Save Expense';
+        }
       }
 
       function renderCategoryChips() {
-        if (!draft) return;
         const wrap = document.getElementById('categoryChips');
-        wrap.innerHTML = CATEGORIES.map(cat => {
-          const active = draft.category === cat.id ? 'active' : '';
-          return `<button type="button" class="chip ${active}" data-cat="${escapeHtml(cat.id)}">${cat.emoji} ${escapeHtml(cat.id)}</button>`;
+        if (!wrap || !draft) return;
+        wrap.innerHTML = CATEGORIES.map(function (cat) {
+          const active = draft.category === cat.id ? ' active' : '';
+          return '<button type="button" class="chip' + active + '" data-cat="' + escapeHtml(cat.id) + '">' +
+            cat.emoji + ' ' + escapeHtml(cat.id) +
+          '</button>';
         }).join('');
 
-        wrap.querySelectorAll('.chip').forEach(btn => {
-          btn.addEventListener('click', () => {
+        wrap.querySelectorAll('.chip').forEach(function (btn) {
+          btn.addEventListener('click', function () {
             if (!draft) return;
-            draft.category = btn.getAttribute('data-cat');
-            if (draft.category === 'Income / Salary' && draft.type !== 'income') {
-              draft.type = 'income';
-              syncDraftTypeUI();
-            }
+            draft.category = this.getAttribute('data-cat');
             renderCategoryChips();
           });
         });
@@ -3519,537 +3587,489 @@
 
       function syncPaymentModeUI() {
         if (!draft) return;
-        document.querySelectorAll('#paymentModeGroup .seg-btn').forEach(btn => {
-          btn.classList.toggle('active', btn.getAttribute('data-mode') === draft.payment);
+        document.querySelectorAll('#paymentModeGroup .seg-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-mode') === draft.paymentMode);
         });
       }
 
-      /* ============================================================
-         CRUD OPERATIONS
-      ============================================================ */
-      function addTransaction(tx) {
-        const entry = {
+      function addTransaction(txData) {
+        const tx = {
           id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-          type: tx.type === 'income' ? 'income' : 'expense',
-          amount: Math.max(0, Number(tx.amount) || 0),
-          note: String(tx.note || '').trim() || 'Expense',
-          category: tx.category || 'Other',
-          payment: tx.payment || state.settings.defaultPayment || 'UPI',
-          date: tx.date || getTodayISO(),
+          type: txData.type === 'income' ? 'income' : 'expense',
+          amount: Math.max(0, Number(txData.amount) || 0),
+          note: String(txData.note || '').trim() || (txData.type === 'income' ? 'Income' : 'Expense'),
+          category: txData.category || (txData.type === 'income' ? 'Income / Salary' : 'Other'),
+          paymentMode: txData.paymentMode || state.settings.defaultPayment || 'UPI',
+          date: txData.date || todayISO(),
           createdAt: Date.now()
         };
-        state.transactions.unshift(entry);
+        state.transactions.unshift(tx);
         saveState();
         renderAll();
-        return entry;
+        return tx;
       }
 
-      function updateTransaction(id, updates) {
-        const idx = state.transactions.findIndex(t => t.id === id);
+      function deleteTransactionById(id) {
+        const idx = state.transactions.findIndex(function (t) { return t.id === id; });
         if (idx === -1) return;
-        state.transactions[idx] = Object.assign({}, state.transactions[idx], updates);
+        const removed = state.transactions.splice(idx, 1)[0];
         saveState();
         renderAll();
-      }
 
-      function deleteTransaction(id) {
-        const idx = state.transactions.findIndex(t => t.id === id);
-        if (idx === -1) return;
-        const removed = state.transactions[idx];
-        state.transactions.splice(idx, 1);
-        saveState();
-        renderAll();
-        showToast(`Deleted "${removed.note}"`, () => {
-          state.transactions.splice(idx, 0, removed);
+        showToast('Deleted ' + removed.note, function () {
+          state.transactions.splice(Math.min(idx, state.transactions.length), 0, removed);
           saveState();
           renderAll();
         });
       }
 
+      function openEditModal(id) {
+        const tx = state.transactions.find(function (t) { return t.id === id; });
+        if (!tx) return;
+        editingId = id;
+
+        document.getElementById('editCurrencyPrefix').textContent = getCurrencySymbol();
+        document.getElementById('editAmount').value = String(tx.amount);
+        document.getElementById('editNote').value = tx.note;
+        document.getElementById('editDate').value = tx.date || todayISO();
+
+        const catSel = document.getElementById('editCategory');
+        catSel.innerHTML = CATEGORIES.map(function (c) {
+          return '<option value="' + escapeHtml(c.id) + '">' + c.emoji + ' ' + escapeHtml(c.id) + '</option>';
+        }).join('');
+        catSel.value = tx.category;
+
+        document.getElementById('editPayment').value = tx.paymentMode || 'UPI';
+
+        const expBtn = document.getElementById('editTypeExpense');
+        const incBtn = document.getElementById('editTypeIncome');
+        const isInc = tx.type === 'income';
+        expBtn.classList.toggle('active', !isInc);
+        expBtn.classList.toggle('expense', !isInc);
+        incBtn.classList.toggle('active', isInc);
+        incBtn.classList.toggle('income', isInc);
+
+        const editBox = document.getElementById('editAmountBox');
+        const editCap = document.getElementById('editAmountCaption');
+        if (editBox) editBox.classList.toggle('is-income', isInc);
+        if (editCap) editCap.textContent = isInc ? 'Income Amount' : 'Expense Amount';
+
+        openModal('editModal');
+      }
+
+      function closeEditModal() {
+        editingId = null;
+        closeModal('editModal');
+      }
+
       /* ============================================================
-         RENDERING: HOME, INSIGHTS (BUBBLE CLUSTER) & SETTINGS
+         HOME / LEDGER RENDERING & SWIPE GESTURES
       ============================================================ */
-      function renderAll() {
-        renderHome();
-        if (activeTab === 'insights') renderInsights();
-        if (activeTab === 'settings') renderSettings();
-      }
-
-      function renderHome() {
-        const kickerEl = document.getElementById('iosDateKicker');
-        if (kickerEl) {
-          kickerEl.textContent = new Date().toLocaleDateString('en-US', {
-            weekday: 'short',
-            month: 'short',
-            day: 'numeric'
-          }).toUpperCase();
-        }
-
-        const today = getTodayISO();
-        const monthPrefix = today.slice(0, 7);
-
-        let todaySpend = 0;
-        let monthExpense = 0;
-        let monthIncome = 0;
-
-        state.transactions.forEach(tx => {
-          const amt = Number(tx.amount) || 0;
-          if (tx.date === today && tx.type === 'expense') todaySpend += amt;
-          if (tx.date && tx.date.startsWith(monthPrefix)) {
-            if (tx.type === 'income') monthIncome += amt;
-            else monthExpense += amt;
-          }
-        });
-
-        const net = monthIncome - monthExpense;
-        document.getElementById('todayTotal').textContent = formatCurrency(todaySpend);
-        document.getElementById('monthExpenseTotal').textContent = formatCurrency(monthExpense);
-
-        const netEl = document.getElementById('monthNetBalance');
-        netEl.innerHTML = formatSplitDecimalHtml(net, true);
-
-        const budget = Number(state.settings.monthlyBudget) || 0;
-        const barWrap = document.getElementById('budgetBarWrap');
-        const badgeText = document.getElementById('budgetBadgeText');
-        if (budget > 0) {
-          badgeText.textContent = `BUDGET ${formatCurrency(budget)}`;
-          barWrap.style.display = 'block';
-          const pct = Math.min(100, Math.round((monthExpense / budget) * 100));
-          const remain = budget - monthExpense;
-          document.getElementById('budgetUsedLabel').textContent = `${pct}% used`;
-          document.getElementById('budgetRemainLabel').textContent = remain >= 0
-            ? `${formatCurrency(remain)} left`
-            : `${formatCurrency(Math.abs(remain))} over`;
-          const fill = document.getElementById('budgetProgressFill');
-          fill.style.width = `${pct}%`;
-          fill.style.background = pct >= 100 ? '#FDA4AF' : (pct >= 80 ? '#FDE68A' : '#FFFFFF');
-        } else {
-          badgeText.textContent = 'TAP BELL TO SET BUDGET';
-          barWrap.style.display = 'none';
-        }
-
-        renderPresets();
-        renderFilterPills();
-        renderTransactionList();
-      }
-
       function renderPresets() {
         const wrap = document.getElementById('quickPresets');
-        wrap.innerHTML = DEFAULT_PRESETS.map((p, idx) => {
-          const meta = getCategoryMeta(p.category);
-          return `<button type="button" class="chip" data-preset="${idx}">${meta.emoji} ${escapeHtml(p.note)} · ${formatCurrency(p.amount)}</button>`;
+        if (!wrap) return;
+        wrap.innerHTML = DEFAULT_PRESETS.map(function (p, idx) {
+          const cat = getCategoryMeta(p.category);
+          return '<button type="button" class="chip" data-preset-idx="' + idx + '">' +
+            cat.emoji + ' ' + escapeHtml(p.note) + ' · ' + formatMoney(p.amount) +
+          '</button>';
         }).join('');
 
-        wrap.querySelectorAll('[data-preset]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const p = DEFAULT_PRESETS[Number(btn.getAttribute('data-preset'))];
+        wrap.querySelectorAll('.chip').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const p = DEFAULT_PRESETS[Number(this.getAttribute('data-preset-idx'))];
             if (!p) return;
             openConfirmCard({
               type: p.type,
-              amount: String(p.amount),
+              amount: p.amount,
               note: p.note,
               category: p.category,
-              payment: state.settings.defaultPayment,
-              date: getTodayISO()
-            }, 'Quick Log Entry');
+              paymentMode: state.settings.defaultPayment || 'UPI',
+              date: todayISO()
+            });
           });
         });
       }
 
-      function renderFilterPills() {
-        const dateWrap = document.getElementById('filterPills');
-        const dateOptions = [
-          { id: 'all', label: 'All' },
-          { id: 'today', label: 'Today' },
-          { id: 'week', label: '7 Days' },
-          { id: 'month', label: 'Month' }
-        ];
-        dateWrap.innerHTML = dateOptions.map(opt =>
-          `<button type="button" class="seg-btn ${activeDateFilter === opt.id ? 'active' : ''}" data-dfilter="${opt.id}">${opt.label}</button>`
-        ).join('');
+      function renderFilters() {
+        const filterWrap = document.getElementById('filterPills');
+        if (filterWrap) {
+          const dateOpts = [
+            { id: 'all', label: 'All' },
+            { id: 'today', label: 'Today' },
+            { id: '7d', label: '7 Days' },
+            { id: 'month', label: 'Month' }
+          ];
+          filterWrap.innerHTML = dateOpts.map(function (opt) {
+            const active = activeDateFilter === opt.id ? ' active' : '';
+            return '<button type="button" class="seg-btn' + active + '" data-dfilter="' + opt.id + '">' + opt.label + '</button>';
+          }).join('');
 
-        dateWrap.querySelectorAll('[data-dfilter]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            activeDateFilter = btn.getAttribute('data-dfilter');
-            renderFilterPills();
-            renderTransactionList();
+          filterWrap.querySelectorAll('.seg-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              activeDateFilter = this.getAttribute('data-dfilter');
+              renderHome();
+            });
           });
-        });
+        }
 
         const catWrap = document.getElementById('categoryFilterPills');
-        const usedCats = new Set(state.transactions.map(t => t.category));
-        if (usedCats.size === 0) {
-          catWrap.innerHTML = '';
-          return;
-        }
-        const catItems = [{ id: 'all', emoji: '', label: 'All Categories' }]
-          .concat(CATEGORIES.filter(c => usedCats.has(c.id)).map(c => ({ id: c.id, emoji: c.emoji + ' ', label: c.id })));
+        if (catWrap) {
+          const allActive = activeCatFilter === 'all' ? ' active' : '';
+          let html = '<button type="button" class="chip' + allActive + '" data-cfilter="all">All Categories</button>';
+          html += CATEGORIES.map(function (c) {
+            const act = activeCatFilter === c.id ? ' active' : '';
+            return '<button type="button" class="chip' + act + '" data-cfilter="' + escapeHtml(c.id) + '">' + c.emoji + ' ' + escapeHtml(c.id) + '</button>';
+          }).join('');
+          catWrap.innerHTML = html;
 
-        catWrap.innerHTML = catItems.map(c =>
-          `<button type="button" class="chip ${activeCatFilter === c.id ? 'active' : ''}" data-cfilter="${escapeHtml(c.id)}">${c.emoji}${escapeHtml(c.label)}</button>`
-        ).join('');
-
-        catWrap.querySelectorAll('[data-cfilter]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            activeCatFilter = btn.getAttribute('data-cfilter');
-            renderFilterPills();
-            renderTransactionList();
+          catWrap.querySelectorAll('.chip').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              activeCatFilter = this.getAttribute('data-cfilter');
+              renderHome();
+            });
           });
-        });
+        }
       }
 
       function getFilteredTransactions() {
-        const today = getTodayISO();
+        const today = todayISO();
         const monthPrefix = today.slice(0, 7);
         const sevenDaysAgo = new Date();
         sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
-        const weekStartISO = `${sevenDaysAgo.getFullYear()}-${String(sevenDaysAgo.getMonth() + 1).padStart(2, '0')}-${String(sevenDaysAgo.getDate()).padStart(2, '0')}`;
+        const sevenIso = sevenDaysAgo.toISOString().slice(0, 10);
         const q = searchQuery.trim().toLowerCase();
 
         return state.transactions
-          .filter(tx => {
+          .filter(function (tx) {
             if (activeDateFilter === 'today' && tx.date !== today) return false;
-            if (activeDateFilter === 'week' && tx.date < weekStartISO) return false;
-            if (activeDateFilter === 'month' && (!tx.date || !tx.date.startsWith(monthPrefix))) return false;
+            if (activeDateFilter === '7d' && tx.date < sevenIso) return false;
+            if (activeDateFilter === 'month' && !String(tx.date || '').startsWith(monthPrefix)) return false;
             if (activeCatFilter !== 'all' && tx.category !== activeCatFilter) return false;
             if (q) {
-              const hay = `${tx.note} ${tx.category} ${tx.payment} ${tx.amount}`.toLowerCase();
-              if (!hay.includes(q)) return false;
+              const hay = (tx.note + ' ' + tx.category + ' ' + (tx.paymentMode || '') + ' ' + tx.amount).toLowerCase();
+              if (hay.indexOf(q) === -1) return false;
             }
             return true;
           })
-          .sort((a, b) => {
-            if (a.date !== b.date) return b.date.localeCompare(a.date);
+          .sort(function (a, b) {
+            if (a.date !== b.date) return a.date < b.date ? 1 : -1;
             return (b.createdAt || 0) - (a.createdAt || 0);
           });
       }
 
-      function renderTransactionList() {
-        const container = document.getElementById('txContainer');
-        const list = getFilteredTransactions();
-
-        if (list.length === 0) {
-          const isFiltered = searchQuery.trim() || activeDateFilter !== 'all' || activeCatFilter !== 'all';
-          container.innerHTML = `
-            <div class="empty-state">
-              <div class="empty-emoji">${isFiltered ? '🔍' : '🎙️'}</div>
-              <h3 class="empty-title">${isFiltered ? 'No matching entries' : 'No expenses logged yet'}</h3>
-              <p class="empty-desc">${isFiltered
-                ? 'Try clearing your search or switching date/category filters.'
-                : 'Tap the voice mic above and say "Coffee 120 UPI", or tap Income / Expense to log your first entry.'}</p>
-              ${isFiltered
-                ? '<button type="button" class="btn btn-secondary" id="resetFiltersBtn" style="max-width:200px; margin:0 auto;">Reset Filters</button>'
-                : '<button type="button" class="btn btn-secondary" id="loadDemoBtn" style="max-width:220px; margin:0 auto; font-size:14px; min-height:42px;">Load Sample Entries</button>'}
-            </div>
-          `;
-          const resetBtn = document.getElementById('resetFiltersBtn');
-          if (resetBtn) {
-            resetBtn.addEventListener('click', () => {
-              searchQuery = '';
-              document.getElementById('searchInput').value = '';
-              activeDateFilter = 'all';
-              activeCatFilter = 'all';
-              renderFilterPills();
-              renderTransactionList();
-            });
-          }
-          const loadDemoBtn = document.getElementById('loadDemoBtn');
-          if (loadDemoBtn) {
-            loadDemoBtn.addEventListener('click', () => {
-              const t0 = getTodayISO();
-              const t1 = getYesterdayISO();
-              addTransaction({ type: 'expense', amount: 120, note: 'Filter Coffee & Snack', category: 'Food & Drink', payment: 'UPI', date: t0 });
-              addTransaction({ type: 'expense', amount: 180, note: 'Auto Ride to Office', category: 'Transport', payment: 'Cash', date: t0 });
-              addTransaction({ type: 'expense', amount: 640, note: 'Fresh Fruits & Groceries', category: 'Groceries', payment: 'UPI', date: t1 });
-              addTransaction({ type: 'expense', amount: 320, note: 'Running Shoes & Gear', category: 'Shopping', payment: 'Card', date: t1 });
-              addTransaction({ type: 'income', amount: 12680, note: 'Monthly Client Payout', category: 'Income / Salary', payment: 'UPI', date: t1 });
-              showToast('Loaded sample entries');
-            });
-          }
-          return;
-        }
-
-        const groups = new Map();
-        list.forEach(tx => {
-          const key = tx.date || getTodayISO();
-          if (!groups.has(key)) groups.set(key, []);
-          groups.get(key).push(tx);
-        });
-
-        let html = '';
-        groups.forEach((items, dateKey) => {
-          const dayExpense = items
-            .filter(t => t.type === 'expense')
-            .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
-
-          html += `
-            <div class="tx-group">
-              <div class="tx-group-header">
-                <span>${escapeHtml(formatDateHeader(dateKey))}</span>
-                <span class="tabular">${dayExpense > 0 ? '-' + formatCurrency(dayExpense) : ''}</span>
-              </div>
-              <div class="tx-list">
-                ${items.map(tx => {
-                  const meta = getCategoryMeta(tx.category);
-                  const signAmt = formatCurrency(tx.amount, true, tx.type);
-                  return `
-                    <div class="tx-row" data-txid="${escapeHtml(tx.id)}">
-                      <div class="tx-swipe-underlay">
-                        <button type="button" class="tx-swipe-btn edit" data-action="edit" aria-label="Edit entry">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                          </svg>
-                          <span>Edit</span>
-                        </button>
-                        <button type="button" class="tx-swipe-btn delete" data-action="delete" aria-label="Delete entry">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
-                          </svg>
-                          <span>Delete</span>
-                        </button>
-                      </div>
-                      <div class="tx-row-content" role="button" tabindex="0">
-                        <div class="tx-icon">${meta.emoji}</div>
-                        <div class="tx-body">
-                          <div class="tx-title">${escapeHtml(tx.note)}</div>
-                          <div class="tx-meta"><span>${escapeHtml(tx.category)}</span><span class="pay-pill">${escapeHtml(tx.payment || 'UPI')}</span></div>
-                        </div>
-                        <div class="tx-right">
-                          <div class="tx-amount ${tx.type === 'income' ? 'income' : 'expense'}">${signAmt}</div>
-                          <svg class="ios-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-                      </div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `;
-        });
-
-        container.innerHTML = html;
-        attachTransactionSwipeHandlers(container);
-      }
-
-      function closeAllSwipedRows(exceptRow = null) {
-        document.querySelectorAll('.tx-row.open-right, .tx-row.open-left').forEach(r => {
-          if (r === exceptRow) return;
-          r.classList.remove('open-right', 'open-left', 'swiping');
-          const content = r.querySelector('.tx-row-content');
-          const underlay = r.querySelector('.tx-swipe-underlay');
-          if (content) content.style.transform = 'translateX(0px)';
-          if (underlay) underlay.style.background = 'transparent';
-        });
-      }
-
-      function commitSwipeDelete(row, txId) {
-        row.style.maxHeight = row.offsetHeight + 'px';
-        void row.offsetHeight;
-        row.classList.add('removing');
-        const content = row.querySelector('.tx-row-content');
-        if (content) content.style.transform = 'translateX(-100%)';
-        setTimeout(() => deleteTransaction(txId), 210);
-      }
-
-      function attachTransactionSwipeHandlers(container) {
-        const ACTION_WIDTH = 84;
-        const TRIGGER_EDIT_DX = 82;
-        const FULL_DELETE_DX = -148;
-
-        container.querySelectorAll('.tx-row').forEach(row => {
-          const txId = row.getAttribute('data-txid');
+      function bindSwipeGestures() {
+        const rows = document.querySelectorAll('#txContainer .tx-row');
+        rows.forEach(function (row) {
           const content = row.querySelector('.tx-row-content');
-          const underlay = row.querySelector('.tx-swipe-underlay');
           const editBtn = row.querySelector('.tx-swipe-btn.edit');
-          const deleteBtn = row.querySelector('.tx-swipe-btn.delete');
+          const delBtn = row.querySelector('.tx-swipe-btn.delete');
+          const id = row.getAttribute('data-id');
+          if (!content || !id) return;
 
           let startX = 0;
           let startY = 0;
+          let currentX = 0;
           let baseOffset = 0;
-          let currentDx = 0;
-          let isTracking = false;
-          let isHorizontalSwipe = false;
-          let isVerticalScroll = false;
-          let suppressNextClick = false;
+          let isDragging = false;
+          let isHorizontal = null;
+          let moved = false;
 
-          function resetRowPosition() {
-            row.classList.remove('swiping', 'open-right', 'open-left');
-            editBtn.classList.remove('armed');
-            deleteBtn.classList.remove('armed');
-            content.style.transform = 'translateX(0px)';
-            underlay.style.background = 'transparent';
-          }
-
-          function snapOpenRight() {
-            row.classList.remove('swiping', 'open-left');
-            row.classList.add('open-right');
-            editBtn.classList.remove('armed');
-            underlay.style.background = 'var(--accent)';
-            content.style.transform = `translateX(${ACTION_WIDTH}px)`;
-          }
-
-          function snapOpenLeft() {
-            row.classList.remove('swiping', 'open-right');
-            row.classList.add('open-left');
-            deleteBtn.classList.remove('armed');
-            underlay.style.background = 'var(--expense)';
-            content.style.transform = `translateX(${-ACTION_WIDTH}px)`;
-          }
-
-          function onStart(clientX, clientY) {
-            startX = clientX;
-            startY = clientY;
-            isTracking = true;
-            isHorizontalSwipe = false;
-            isVerticalScroll = false;
-
-            if (row.classList.contains('open-right')) baseOffset = ACTION_WIDTH;
-            else if (row.classList.contains('open-left')) baseOffset = -ACTION_WIDTH;
-            else baseOffset = 0;
-
-            currentDx = baseOffset;
-          }
-
-          function onMove(clientX, clientY, preventDefaultFn) {
-            if (!isTracking || isVerticalScroll) return;
-            const deltaX = clientX - startX;
-            const deltaY = clientY - startY;
-
-            if (!isHorizontalSwipe) {
-              if (Math.abs(deltaX) < 7 && Math.abs(deltaY) < 7) return;
-              if (Math.abs(deltaY) > Math.abs(deltaX) * 1.1) {
-                isVerticalScroll = true;
-                isTracking = false;
-                return;
+          function closeAllOtherRows() {
+            document.querySelectorAll('#txContainer .tx-row').forEach(function (other) {
+              if (other !== row) {
+                other.classList.remove('open-right', 'open-left');
+                const oc = other.querySelector('.tx-row-content');
+                if (oc) oc.style.transform = 'translateX(0px)';
               }
-              isHorizontalSwipe = true;
-              suppressNextClick = true;
-              closeAllSwipedRows(row);
-              row.classList.add('swiping');
+            });
+          }
+
+          function snapTo(offset) {
+            currentX = offset;
+            content.style.transform = 'translateX(' + offset + 'px)';
+            row.classList.toggle('open-right', offset > 10);
+            row.classList.toggle('open-left', offset < -10);
+            if (editBtn) editBtn.classList.remove('armed');
+            if (delBtn) delBtn.classList.remove('armed');
+          }
+
+          function onStart(x, y) {
+            closeAllOtherRows();
+            startX = x;
+            startY = y;
+            isDragging = true;
+            isHorizontal = null;
+            moved = false;
+            baseOffset = row.classList.contains('open-right') ? 84 : (row.classList.contains('open-left') ? -84 : 0);
+          }
+
+          function onMove(x, y, e) {
+            if (!isDragging) return;
+            const dx = x - startX;
+            const dy = y - startY;
+
+            if (isHorizontal === null) {
+              if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+              isHorizontal = Math.abs(dx) > Math.abs(dy);
             }
 
-            if (preventDefaultFn) preventDefaultFn();
+            if (!isHorizontal) return;
+            if (e && e.cancelable) e.preventDefault();
+            moved = true;
+            row.classList.add('swiping');
 
-            let nextX = baseOffset + deltaX;
-            // Gentle rubber-band resistance beyond +/- 170px
-            if (nextX > 170) nextX = 170 + (nextX - 170) * 0.25;
-            if (nextX < -170) nextX = -170 + (nextX + 170) * 0.25;
+            let next = baseOffset + dx;
+            if (next > 165) next = 165 + (next - 165) * 0.25;
+            if (next < -165) next = -165 + (next + 165) * 0.25;
+            currentX = next;
+            content.style.transform = 'translateX(' + next + 'px)';
 
-            currentDx = nextX;
-            content.style.transform = `translateX(${Math.round(nextX)}px)`;
-
-            if (nextX > 2) {
-              underlay.style.background = 'var(--accent)';
-              editBtn.classList.toggle('armed', nextX >= TRIGGER_EDIT_DX);
-              deleteBtn.classList.remove('armed');
-            } else if (nextX < -2) {
-              underlay.style.background = 'var(--expense)';
-              deleteBtn.classList.toggle('armed', nextX <= FULL_DELETE_DX);
-              editBtn.classList.remove('armed');
-            } else {
-              underlay.style.background = 'transparent';
-            }
+            if (editBtn) editBtn.classList.toggle('armed', next > 130);
+            if (delBtn) delBtn.classList.toggle('armed', next < -130);
           }
 
           function onEnd() {
-            if (!isTracking) return;
-            isTracking = false;
+            if (!isDragging) return;
+            isDragging = false;
             row.classList.remove('swiping');
 
-            if (!isHorizontalSwipe) return;
+            if (!isHorizontal || !moved) return;
 
-            if (currentDx >= TRIGGER_EDIT_DX) {
-              // Full right swipe -> immediately open Edit popup
-              resetRowPosition();
-              openEditModal(txId);
-            } else if (currentDx >= 40) {
-              // Partial right swipe -> reveal Edit button
-              snapOpenRight();
-            } else if (currentDx <= FULL_DELETE_DX) {
-              // Full left swipe -> immediately delete with Undo toast
-              commitSwipeDelete(row, txId);
-            } else if (currentDx <= -40) {
-              // Partial left swipe -> reveal Delete button
-              snapOpenLeft();
+            if (currentX > 130) {
+              snapTo(0);
+              openEditModal(id);
+            } else if (currentX > 46) {
+              snapTo(84);
+            } else if (currentX < -130) {
+              row.classList.add('removing');
+              setTimeout(function () {
+                deleteTransactionById(id);
+              }, 180);
+            } else if (currentX < -46) {
+              snapTo(-84);
             } else {
-              resetRowPosition();
+              snapTo(0);
             }
           }
 
-          // Touch events (iOS Safari)
-          content.addEventListener('touchstart', (e) => {
-            if (e.touches.length !== 1) return;
-            onStart(e.touches[0].clientX, e.touches[0].clientY);
+          content.addEventListener('touchstart', function (e) {
+            if (e.touches.length === 1) {
+              onStart(e.touches[0].clientX, e.touches[0].clientY);
+            }
           }, { passive: true });
 
-          content.addEventListener('touchmove', (e) => {
-            if (e.touches.length !== 1) return;
-            onMove(e.touches[0].clientX, e.touches[0].clientY, () => {
-              if (e.cancelable) e.preventDefault();
-            });
+          content.addEventListener('touchmove', function (e) {
+            if (e.touches.length === 1) {
+              onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+            }
           }, { passive: false });
 
           content.addEventListener('touchend', onEnd);
           content.addEventListener('touchcancel', onEnd);
 
-          // Mouse drag support (Desktop / Simulator)
-          content.addEventListener('mousedown', (e) => {
-            if (e.button !== 0) return;
-            onStart(e.clientX, e.clientY);
-            const handleMouseMove = (ev) => onMove(ev.clientX, ev.clientY, () => ev.preventDefault());
-            const handleMouseUp = () => {
-              window.removeEventListener('mousemove', handleMouseMove);
-              window.removeEventListener('mouseup', handleMouseUp);
-              onEnd();
-            };
-            window.addEventListener('mousemove', handleMouseMove);
-            window.addEventListener('mouseup', handleMouseUp);
-          });
-
-          // Tap / Click handling
-          content.addEventListener('click', () => {
-            if (suppressNextClick) {
-              suppressNextClick = false;
+          content.addEventListener('click', function () {
+            if (moved) {
+              moved = false;
               return;
             }
             if (row.classList.contains('open-right') || row.classList.contains('open-left')) {
-              resetRowPosition();
+              snapTo(0);
               return;
             }
-            const anyOpen = document.querySelector('.tx-row.open-right, .tx-row.open-left');
-            if (anyOpen) {
-              closeAllSwipedRows();
-              return;
-            }
-            openEditModal(txId);
+            openEditModal(id);
           });
 
-          editBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            resetRowPosition();
-            openEditModal(txId);
-          });
+          if (editBtn) {
+            editBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              snapTo(0);
+              openEditModal(id);
+            });
+          }
 
-          deleteBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            commitSwipeDelete(row, txId);
-          });
+          if (delBtn) {
+            delBtn.addEventListener('click', function (e) {
+              e.stopPropagation();
+              row.classList.add('removing');
+              setTimeout(function () {
+                deleteTransactionById(id);
+              }, 160);
+            });
+          }
         });
       }
 
+      function renderHome() {
+        const now = new Date();
+        const kickerEl = document.getElementById('iosDateKicker');
+        if (kickerEl) {
+          kickerEl.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase();
+        }
+
+        const today = todayISO();
+        const monthPrefix = today.slice(0, 7);
+        let todaySpend = 0;
+        let monthIncome = 0;
+        let monthExpense = 0;
+
+        state.transactions.forEach(function (tx) {
+          const amt = Number(tx.amount) || 0;
+          if (tx.date === today && tx.type === 'expense') {
+            todaySpend += amt;
+          }
+          if (String(tx.date || '').startsWith(monthPrefix)) {
+            if (tx.type === 'income') monthIncome += amt;
+            else monthExpense += amt;
+          }
+        });
+
+        const netBalance = monthIncome - monthExpense;
+        document.getElementById('monthNetBalance').innerHTML = formatSplitMoney(netBalance);
+        document.getElementById('todayTotal').textContent = '-' + formatMoney(todaySpend);
+        document.getElementById('monthIncomeTotal').textContent = '+' + formatMoney(monthIncome);
+        document.getElementById('monthExpenseTotal').textContent = '-' + formatMoney(monthExpense);
+
+        // Monthly Budget bar
+        const budget = Number(state.settings.monthlyBudget) || 0;
+        const badgeEl = document.getElementById('budgetBadgeText');
+        const barWrap = document.getElementById('budgetBarWrap');
+        if (budget > 0) {
+          const pct = Math.min(100, Math.round((monthExpense / budget) * 100));
+          const remain = budget - monthExpense;
+          badgeEl.textContent = 'BUDGET: ' + formatMoney(budget);
+          barWrap.style.display = 'block';
+          document.getElementById('budgetUsedLabel').textContent = pct + '% used';
+          document.getElementById('budgetRemainLabel').textContent = remain >= 0
+            ? formatMoney(remain) + ' left'
+            : formatMoney(Math.abs(remain)) + ' over';
+          const fill = document.getElementById('budgetProgressFill');
+          fill.style.width = pct + '%';
+          fill.style.background = pct >= 95 ? '#FDA4AF' : (pct >= 75 ? '#FDE68A' : '#FFFFFF');
+        } else {
+          badgeEl.textContent = 'NO BUDGET SET';
+          barWrap.style.display = 'none';
+        }
+
+        renderFilters();
+
+        const txContainer = document.getElementById('txContainer');
+        const filtered = getFilteredTransactions();
+
+        if (filtered.length === 0) {
+          if (state.transactions.length === 0) {
+            txContainer.innerHTML =
+              '<div class="empty-state">' +
+                '<div class="empty-emoji">🎙️</div>' +
+                '<h3 class="empty-title">Your Personal Accountant is Ready</h3>' +
+                '<p class="empty-desc">Tap the microphone in the navigation bar and say <strong>“Coffee 120 UPI”</strong> or tap <strong>+ Income / - Expense</strong> above.</p>' +
+                '<button type="button" class="btn btn-secondary" id="loadSampleBtn" style="max-width:220px; margin:0 auto;">Load Sample Entries</button>' +
+              '</div>';
+
+            const sampleBtn = document.getElementById('loadSampleBtn');
+            if (sampleBtn) {
+              sampleBtn.addEventListener('click', function () {
+                const t = todayISO();
+                const y = yesterdayISO();
+                const samples = [
+                  { type: 'income', amount: 65000, note: 'Monthly Salary', category: 'Income / Salary', paymentMode: 'UPI', date: t },
+                  { type: 'expense', amount: 120, note: 'Filter Coffee & Snacks', category: 'Food & Drink', paymentMode: 'UPI', date: t },
+                  { type: 'expense', amount: 240, note: 'Auto Ride to Office', category: 'Transport', paymentMode: 'UPI', date: t },
+                  { type: 'expense', amount: 1450, note: 'Supermarket Groceries', category: 'Groceries', paymentMode: 'Card', date: y },
+                  { type: 'expense', amount: 799, note: 'Broadband WiFi Bill', category: 'Bills & Utilities', paymentMode: 'UPI', date: y }
+                ];
+                samples.reverse().forEach(function (s) { addTransaction(s); });
+                showToast('Loaded 5 sample entries');
+              });
+            }
+          } else {
+            txContainer.innerHTML =
+              '<div class="empty-state">' +
+                '<div class="empty-emoji">🔍</div>' +
+                '<h3 class="empty-title">No Matching Entries</h3>' +
+                '<p class="empty-desc">Try clearing your search or switching the date/category filter.</p>' +
+              '</div>';
+          }
+          return;
+        }
+
+        // Group transactions by date
+        const groups = [];
+        const map = {};
+        filtered.forEach(function (tx) {
+          const d = tx.date || today;
+          if (!map[d]) {
+            map[d] = { date: d, items: [], net: 0 };
+            groups.push(map[d]);
+          }
+          map[d].items.push(tx);
+          map[d].net += tx.type === 'income' ? (Number(tx.amount) || 0) : -(Number(tx.amount) || 0);
+        });
+
+        txContainer.innerHTML = groups.map(function (grp) {
+          const rowsHtml = grp.items.map(function (tx) {
+            const cat = getCategoryMeta(tx.category);
+            const isInc = tx.type === 'income';
+            const sign = isInc ? '+' : '-';
+            return (
+              '<div class="tx-row" data-id="' + escapeHtml(tx.id) + '">' +
+                '<div class="tx-swipe-underlay">' +
+                  '<button type="button" class="tx-swipe-btn edit" data-action="edit" aria-label="Edit entry">' +
+                    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
+                    '<span>Edit</span>' +
+                  '</button>' +
+                  '<button type="button" class="tx-swipe-btn delete" data-action="delete" aria-label="Delete entry">' +
+                    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>' +
+                    '<span>Delete</span>' +
+                  '</button>' +
+                '</div>' +
+                '<div class="tx-row-content ' + tx.type + '">' +
+                  '<div class="tx-icon" style="background:' + (isInc ? 'var(--income-soft)' : cat.bg) + ';">' + cat.emoji + '</div>' +
+                  '<div class="tx-body">' +
+                    '<div class="tx-title">' + escapeHtml(tx.note) + '</div>' +
+                    '<div class="tx-meta">' +
+                      '<span class="type-tag ' + tx.type + '">' + (isInc ? 'Income' : 'Expense') + '</span>' +
+                      '<span>' + escapeHtml(tx.category) + '</span>' +
+                      '<span class="pay-pill">' + escapeHtml(tx.paymentMode || 'UPI') + '</span>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="tx-right">' +
+                    '<span class="tx-amount ' + tx.type + '">' + sign + formatMoney(tx.amount) + '</span>' +
+                    '<svg class="ios-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>' +
+                  '</div>' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          const netColor = grp.net > 0 ? 'var(--income)' : (grp.net < 0 ? 'var(--expense)' : 'var(--text-secondary)');
+          return (
+            '<div class="tx-group">' +
+              '<div class="tx-group-header">' +
+                '<span>' + escapeHtml(formatDateLabel(grp.date)) + '</span>' +
+                '<span class="tabular" style="color:' + netColor + '; font-weight:800;">' + (grp.net >= 0 ? '+' : '') + formatMoney(grp.net) + '</span>' +
+              '</div>' +
+              '<div class="tx-list">' + rowsHtml + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        bindSwipeGestures();
+      }
+
       /* ============================================================
-         INSIGHTS CHARTS (FROSTED GLASS BUBBLE CLUSTER + WHITE SHEET)
+         INSIGHTS & FROSTED GLASS BUBBLE ANALYTICS
       ============================================================ */
       function renderInsights() {
-        const today = getTodayISO();
+        const today = todayISO();
         const monthPrefix = today.slice(0, 7);
-        const sevenDaysAgo = new Date();
-        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
-        const weekStartISO = `${sevenDaysAgo.getFullYear()}-${String(sevenDaysAgo.getMonth() + 1).padStart(2, '0')}-${String(sevenDaysAgo.getDate()).padStart(2, '0')}`;
+        const sevenAgo = new Date();
+        sevenAgo.setDate(sevenAgo.getDate() - 6);
+        const sevenIso = sevenAgo.toISOString().slice(0, 10);
 
-        const filtered = state.transactions.filter(tx => {
-          if (insightsPeriod === '7d') return tx.date >= weekStartISO;
-          if (insightsPeriod === 'month') return tx.date && tx.date.startsWith(monthPrefix);
+        const scoped = state.transactions.filter(function (tx) {
+          if (insightsPeriod === '7d') return tx.date >= sevenIso;
+          if (insightsPeriod === 'month') return String(tx.date || '').startsWith(monthPrefix);
           return true;
         });
 
@@ -4059,7 +4079,7 @@
         const dayTotals = {};
         const payTotals = { UPI: 0, Cash: 0, Card: 0 };
 
-        filtered.forEach(tx => {
+        scoped.forEach(function (tx) {
           const amt = Number(tx.amount) || 0;
           if (tx.type === 'income') {
             totalIncome += amt;
@@ -4067,314 +4087,590 @@
             totalSpent += amt;
             catTotals[tx.category] = (catTotals[tx.category] || 0) + amt;
             dayTotals[tx.date] = (dayTotals[tx.date] || 0) + amt;
-            const mode = tx.payment in payTotals ? tx.payment : 'UPI';
-            payTotals[mode] += amt;
+            const pm = tx.paymentMode || 'UPI';
+            payTotals[pm] = (payTotals[pm] || 0) + amt;
           }
         });
 
-        const dayCount = insightsPeriod === '7d'
-          ? 7
-          : (insightsPeriod === 'month' ? new Date().getDate() : Math.max(1, Object.keys(dayTotals).length));
-        const dailyAvg = totalSpent / Math.max(1, dayCount);
-        const highestDay = Object.values(dayTotals).reduce((max, v) => Math.max(max, v), 0);
+        const activeDays = Object.keys(dayTotals).length || 1;
+        const avgDaily = totalSpent / activeDays;
+        let highDay = 0;
+        Object.keys(dayTotals).forEach(function (d) {
+          if (dayTotals[d] > highDay) highDay = dayTotals[d];
+        });
 
-        const displayHeroSpent = highlightedCategory ? (catTotals[highlightedCategory] || 0) : totalSpent;
+        const sortedCats = Object.keys(catTotals)
+          .map(function (c) {
+            return {
+              category: c,
+              amount: catTotals[c],
+              pct: totalSpent > 0 ? (catTotals[c] / totalSpent) * 100 : 0
+            };
+          })
+          .sort(function (a, b) { return b.amount - a.amount; });
+
+        if (highlightedCategory && !catTotals[highlightedCategory]) {
+          highlightedCategory = null;
+        }
+
+        const displayAmount = highlightedCategory ? (catTotals[highlightedCategory] || 0) : totalSpent;
         document.getElementById('insightsSheetHeading').textContent = highlightedCategory || 'Expenses';
-        document.getElementById('kpiSpent').innerHTML = formatSplitDecimalHtml(displayHeroSpent, false);
-        document.getElementById('kpiAvg').textContent = formatCurrency(Math.round(dailyAvg));
-        document.getElementById('kpiIncome').textContent = formatCurrency(totalIncome);
-        document.getElementById('kpiHighDay').textContent = formatCurrency(highestDay);
-        document.getElementById('kpiTxCount').textContent = String(filtered.length);
+        document.getElementById('kpiSpent').innerHTML = formatSplitMoney(displayAmount);
+        document.getElementById('kpiAvg').textContent = formatMoney(avgDaily);
+        document.getElementById('kpiIncome').textContent = '+' + formatMoney(totalIncome);
+        document.getElementById('kpiHighDay').textContent = formatMoney(highDay);
+        document.getElementById('kpiTxCount').textContent = String(scoped.length);
 
-        const bubbleStage = document.getElementById('donutChartWrap');
-        const topCardsWrap = document.getElementById('topCatCards');
-        const legendWrap = document.getElementById('categoryLegend');
-        const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-
-        if (entries.length === 0 || totalSpent <= 0) {
-          bubbleStage.innerHTML = `
-            <div class="glass-bubble" style="width:160px; height:160px; position:relative;">
-              <div class="bubble-emoji">📊</div>
-              <div class="bubble-name">No Expenses Yet</div>
-              <div class="bubble-pct">0%</div>
-            </div>
-          `;
-          topCardsWrap.innerHTML = '';
-          legendWrap.innerHTML = '<div style="color:var(--text-secondary); font-size:13.5px;">Add expenses to see your frosted glass category bubbles.</div>';
+        // Render Frosted Glass Bubbles
+        const bubbleWrap = document.getElementById('donutChartWrap');
+        if (sortedCats.length === 0) {
+          bubbleWrap.innerHTML =
+            '<div style="text-align:center; color:rgba(255,255,255,0.85); padding:20px;">' +
+              '<div style="font-size:32px; margin-bottom:6px;">🫧</div>' +
+              '<div style="font-weight:700;">No expenses in this period</div>' +
+              '<div style="font-size:12.5px; opacity:0.75;">Add an expense to see category bubbles</div>' +
+            '</div>';
         } else {
-          const bubbleLayout = [
-            { x: 64, y: 46, minD: 118, maxD: 142 },
-            { x: 25, y: 24, minD: 98, maxD: 116 },
-            { x: 28, y: 74, minD: 94, maxD: 112 },
-            { x: 68, y: 16, minD: 76, maxD: 90 },
-            { x: 14, y: 50, minD: 74, maxD: 88 },
-            { x: 64, y: 82, minD: 76, maxD: 90 }
+          const topBubbles = sortedCats.slice(0, 6);
+          const positions = [
+            { top: '52%', left: '62%' },
+            { top: '28%', left: '28%' },
+            { top: '72%', left: '28%' },
+            { top: '22%', left: '72%' },
+            { top: '52%', left: '16%' },
+            { top: '82%', left: '68%' }
           ];
-
-          const topSix = entries.slice(0, 6);
-          const maxCatVal = topSix[0][1];
-
-          bubbleStage.innerHTML = topSix.map(([catId, val], idx) => {
-            const meta = getCategoryMeta(catId);
-            const pct = ((val / totalSpent) * 100).toFixed(1).replace('.0', '');
-            const slot = bubbleLayout[idx] || bubbleLayout[bubbleLayout.length - 1];
-            const ratio = maxCatVal > 0 ? Math.sqrt(val / maxCatVal) : 0.5;
-            const size = Math.round(slot.minD + ratio * (slot.maxD - slot.minD));
-            const isSel = highlightedCategory === catId ? 'selected' : '';
-            const dimStyle = highlightedCategory && highlightedCategory !== catId ? 'opacity:0.45;' : '';
-
-            return `
-              <button
-                type="button"
-                class="glass-bubble ${isSel}"
-                data-bcat="${escapeHtml(catId)}"
-                style="width:${size}px; height:${size}px; left:calc(${slot.x}% - ${Math.round(size / 2)}px); top:calc(${slot.y}% - ${Math.round(size / 2)}px); ${dimStyle}"
-              >
-                <span class="bubble-emoji">${meta.emoji}</span>
-                <span class="bubble-name">${escapeHtml(catId)}</span>
-                <span class="bubble-pct">${pct}%</span>
-              </button>
-            `;
+          const maxAmt = topBubbles[0].amount || 1;
+          bubbleWrap.innerHTML = topBubbles.map(function (item, i) {
+            const meta = getCategoryMeta(item.category);
+            const ratio = Math.sqrt(item.amount / maxAmt);
+            const size = Math.round(74 + ratio * 58);
+            const pos = positions[i] || { top: '50%', left: '50%' };
+            const sel = highlightedCategory === item.category ? ' selected' : '';
+            return (
+              '<button type="button" class="glass-bubble' + sel + '" data-bcat="' + escapeHtml(item.category) + '" ' +
+                'style="width:' + size + 'px; height:' + size + 'px; top:' + pos.top + '; left:' + pos.left + '; transform:translate(-50%, -50%)' + (sel ? ' scale(1.08)' : '') + ';">' +
+                '<span class="bubble-emoji">' + meta.emoji + '</span>' +
+                '<span class="bubble-name">' + escapeHtml(item.category) + '</span>' +
+                '<span class="bubble-pct tabular">' + Math.round(item.pct) + '%</span>' +
+              '</button>'
+            );
           }).join('');
 
-          bubbleStage.querySelectorAll('[data-bcat]').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const cat = btn.getAttribute('data-bcat');
-              highlightedCategory = highlightedCategory === cat ? null : cat;
-              renderInsights();
-            });
-          });
-
-          topCardsWrap.innerHTML = entries.slice(0, 2).map(([catId, val]) => {
-            const meta = getCategoryMeta(catId);
-            return `
-              <div class="top-cat-card" data-tcat="${escapeHtml(catId)}">
-                <div class="top-cat-head">
-                  <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(catId)}</span>
-                  <span>${meta.emoji}</span>
-                </div>
-                <div class="top-cat-val tabular">${formatSplitDecimalHtml(val, false)}</div>
-              </div>
-            `;
-          }).join('');
-
-          topCardsWrap.querySelectorAll('[data-tcat]').forEach(card => {
-            card.addEventListener('click', () => {
-              const cat = card.getAttribute('data-tcat');
-              highlightedCategory = highlightedCategory === cat ? null : cat;
-              renderInsights();
-            });
-          });
-
-          legendWrap.innerHTML = entries.map(([catId, val]) => {
-            const meta = getCategoryMeta(catId);
-            const pct = Math.round((val / totalSpent) * 100);
-            const hl = highlightedCategory === catId ? 'highlighted' : '';
-            return `
-              <div class="legend-item ${hl}" data-lcat="${escapeHtml(catId)}">
-                <div class="legend-top">
-                  <span class="legend-name">
-                    <span class="legend-dot" style="background:${meta.color};"></span>
-                    <span>${meta.emoji} ${escapeHtml(catId)}</span>
-                  </span>
-                  <span class="tabular"><strong>${formatCurrency(val)}</strong> <span style="color:var(--text-secondary);">(${pct}%)</span></span>
-                </div>
-                <div class="progress-track">
-                  <div class="progress-fill" style="width:${pct}%; background:${meta.color};"></div>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-          legendWrap.querySelectorAll('[data-lcat]').forEach(el => {
-            el.addEventListener('click', () => {
-              const cat = el.getAttribute('data-lcat');
+          bubbleWrap.querySelectorAll('.glass-bubble').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const cat = this.getAttribute('data-bcat');
               highlightedCategory = highlightedCategory === cat ? null : cat;
               renderInsights();
             });
           });
         }
 
+        // Top 2 Category Cards
+        const topCardsEl = document.getElementById('topCatCards');
+        if (sortedCats.length === 0) {
+          topCardsEl.innerHTML = '';
+        } else {
+          topCardsEl.innerHTML = sortedCats.slice(0, 2).map(function (item) {
+            const meta = getCategoryMeta(item.category);
+            return (
+              '<div class="top-cat-card" data-tcat="' + escapeHtml(item.category) + '">' +
+                '<div class="top-cat-head">' +
+                  '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(item.category) + '</span>' +
+                  '<span>' + meta.emoji + '</span>' +
+                '</div>' +
+                '<div class="top-cat-val tabular">' + formatMoney(item.amount) + '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          topCardsEl.querySelectorAll('.top-cat-card').forEach(function (card) {
+            card.addEventListener('click', function () {
+              const cat = this.getAttribute('data-tcat');
+              highlightedCategory = highlightedCategory === cat ? null : cat;
+              renderInsights();
+            });
+          });
+        }
+
+        // Category Legend
+        const legendEl = document.getElementById('categoryLegend');
+        if (sortedCats.length === 0) {
+          legendEl.innerHTML = '<div style="font-size:13px; color:var(--text-secondary);">No category data yet.</div>';
+        } else {
+          legendEl.innerHTML = sortedCats.map(function (item) {
+            const meta = getCategoryMeta(item.category);
+            const hl = highlightedCategory === item.category ? ' highlighted' : '';
+            return (
+              '<div class="legend-item' + hl + '" data-lcat="' + escapeHtml(item.category) + '">' +
+                '<div class="legend-top">' +
+                  '<span class="legend-name"><span class="legend-dot" style="background:' + meta.color + ';"></span>' + meta.emoji + ' ' + escapeHtml(item.category) + '</span>' +
+                  '<span class="tabular"><strong>' + formatMoney(item.amount) + '</strong> <span style="color:var(--text-secondary); font-size:12px;">(' + Math.round(item.pct) + '%)</span></span>' +
+                '</div>' +
+                '<div class="progress-track"><div class="progress-fill" style="width:' + Math.max(4, item.pct) + '%; background:' + meta.color + ';"></div></div>' +
+              '</div>'
+            );
+          }).join('');
+
+          legendEl.querySelectorAll('.legend-item').forEach(function (row) {
+            row.addEventListener('click', function () {
+              const cat = this.getAttribute('data-lcat');
+              highlightedCategory = highlightedCategory === cat ? null : cat;
+              renderInsights();
+            });
+          });
+        }
+
+        // 7-Day Spending Bar Chart
         const barWrap = document.getElementById('barChartWrap');
         const days = [];
+        let maxDaySpend = 0;
         for (let i = 6; i >= 0; i--) {
           const d = new Date();
           d.setDate(d.getDate() - i);
-          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-          const label = d.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 3);
-          const spent = state.transactions
-            .filter(t => t.date === iso && t.type === 'expense')
-            .reduce((s, t) => s + (Number(t.amount) || 0), 0);
-          days.push({ iso, label, spent });
+          const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          let sum = 0;
+          state.transactions.forEach(function (tx) {
+            if (tx.type === 'expense' && tx.date === iso) {
+              if (!highlightedCategory || tx.category === highlightedCategory) {
+                sum += Number(tx.amount) || 0;
+              }
+            }
+          });
+          if (sum > maxDaySpend) maxDaySpend = sum;
+          days.push({
+            label: d.toLocaleDateString('en-US', { weekday: 'narrow' }),
+            amount: sum,
+            isToday: i === 0
+          });
         }
 
-        const maxBar = Math.max(1, ...days.map(d => d.spent));
-        barWrap.innerHTML = days.map(d => {
-          const heightPct = d.spent > 0 ? Math.max(8, Math.round((d.spent / maxBar) * 100)) : 4;
-          const shortVal = d.spent >= 1000 ? `${(d.spent / 1000).toFixed(1)}k` : (d.spent > 0 ? String(Math.round(d.spent)) : '');
-          const isToday = d.iso === today;
-          return `
-            <div class="bar-col">
-              <div class="bar-val">${shortVal}</div>
-              <div class="bar-track-wrap">
-                <div class="bar-rect" style="height:${heightPct}%; background:${isToday ? 'var(--teal)' : (d.spent > 0 ? 'var(--sapphire-mid)' : 'var(--border-strong)')};"></div>
-              </div>
-              <div class="bar-label" style="${isToday ? 'font-weight:700; color:var(--text);' : ''}">${d.label}</div>
-            </div>
-          `;
+        barWrap.innerHTML = days.map(function (d) {
+          const pct = maxDaySpend > 0 ? Math.round((d.amount / maxDaySpend) * 100) : 0;
+          const shortVal = d.amount >= 1000 ? (d.amount / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : (d.amount > 0 ? Math.round(d.amount) : '');
+          const fillBg = d.isToday ? 'var(--sapphire-mid)' : 'var(--sapphire-bot)';
+          return (
+            '<div class="bar-col">' +
+              '<span class="bar-val tabular">' + shortVal + '</span>' +
+              '<div class="bar-track-wrap">' +
+                '<div class="bar-rect" style="height:' + (d.amount > 0 ? Math.max(8, pct) : 0) + '%; background:' + fillBg + ';"></div>' +
+              '</div>' +
+              '<span class="bar-label" style="' + (d.isToday ? 'font-weight:800; color:var(--text);' : '') + '">' + d.label + '</span>' +
+            '</div>'
+          );
         }).join('');
 
+        // Payment Modes Breakdown
         const payWrap = document.getElementById('paymentBreakdownWrap');
-        const payModes = [
-          { name: 'UPI', color: '#0F4399' },
-          { name: 'Cash', color: '#16A34A' },
-          { name: 'Card', color: '#7C3AED' }
-        ];
-        payWrap.innerHTML = payModes.map(pm => {
-          const val = payTotals[pm.name] || 0;
+        const payModes = ['UPI', 'Cash', 'Card'];
+        payWrap.innerHTML = payModes.map(function (mode) {
+          const val = payTotals[mode] || 0;
           const pct = totalSpent > 0 ? Math.round((val / totalSpent) * 100) : 0;
-          return `
-            <div>
-              <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:4px;">
-                <span style="font-weight:600;">${pm.name}</span>
-                <span class="tabular">${formatCurrency(val)} <span style="color:var(--text-secondary);">(${pct}%)</span></span>
-              </div>
-              <div class="progress-track">
-                <div class="progress-fill" style="width:${pct}%; background:${pm.color};"></div>
-              </div>
-            </div>
-          `;
+          return (
+            '<div>' +
+              '<div style="display:flex; justify-content:space-between; font-size:13.5px; margin-bottom:4px;">' +
+                '<strong>' + mode + '</strong>' +
+                '<span class="tabular">' + formatMoney(val) + ' <span style="color:var(--text-secondary); font-size:12px;">(' + pct + '%)</span></span>' +
+              '</div>' +
+              '<div class="progress-track"><div class="progress-fill" style="width:' + (val > 0 ? Math.max(4, pct) : 0) + '%; background:var(--sapphire-mid);"></div></div>' +
+            '</div>'
+          );
         }).join('');
       }
 
       /* ============================================================
-         SETTINGS & THEME
+         SETTINGS & NAVIGATION
       ============================================================ */
       function renderSettings() {
         document.getElementById('settingCurrency').value = state.settings.currency || 'INR';
         document.getElementById('settingLocale').value = state.settings.locale || 'en-IN';
         document.getElementById('settingDefaultPayment').value = state.settings.defaultPayment || 'UPI';
-        document.getElementById('settingBudget').value = state.settings.monthlyBudget || '';
+        document.getElementById('settingBudget').value = state.settings.monthlyBudget > 0 ? String(state.settings.monthlyBudget) : '';
         document.getElementById('settingAutoSave').checked = Boolean(state.settings.autoSaveVoice);
         document.getElementById('settingTheme').value = state.settings.theme || 'light';
         document.getElementById('settingFontStyle').value = state.settings.fontStyle || 'modern';
       }
 
-      const FONT_STACKS = {
-        modern: '"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, sans-serif',
-        rounded: 'ui-rounded, "SF Pro Rounded", "Plus Jakarta Sans", -apple-system, sans-serif',
-        serif: 'ui-serif, "New York", Georgia, "Times New Roman", serif',
-        mono: 'ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace'
-      };
-
-      function applyFontStyle(fontPref) {
-        const key = fontPref && FONT_STACKS[fontPref] ? fontPref : 'modern';
-        document.documentElement.style.setProperty('--font-sans', FONT_STACKS[key]);
+      function renderAll() {
+        renderPresets();
+        renderHome();
+        renderInsights();
+        renderSettings();
       }
 
-      function applyTheme(themePref) {
-        const pref = themePref || state.settings.theme || 'light';
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const isDark = pref === 'dark' || (pref === 'system' && prefersDark);
-
-        document.documentElement.classList.toggle('dark', isDark);
-        const meta = document.getElementById('themeColorMeta');
-        if (meta) meta.setAttribute('content', isDark ? '#040E26' : '#06183D');
-
-        const icon = document.getElementById('themeIcon');
-        if (icon) {
-          icon.innerHTML = isDark
-            ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
-            : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-        }
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.view').forEach(function (v) {
+          v.classList.toggle('active', v.id === 'view-' + tabName);
+        });
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        const titles = {
+          home: 'Personal Accountant',
+          insights: 'Spending Analytics',
+          settings: 'Settings'
+        };
+        const stickyTitle = document.getElementById('stickyNavTitle');
+        if (stickyTitle) stickyTitle.textContent = titles[tabName] || 'Personal Accountant';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       /* ============================================================
-         MODALS & TOAST
+         EVENT LISTENERS
       ============================================================ */
-      function showToast(message, undoCallback) {
-        const toast = document.getElementById('toast');
-        const textEl = document.getElementById('toastText');
-        const undoBtn = document.getElementById('toastUndoBtn');
+      window.addEventListener('scroll', function () {
+        const nav = document.getElementById('stickyGlassNav');
+        if (!nav) return;
+        nav.classList.toggle('visible', window.scrollY > 110);
+      }, { passive: true });
 
-        textEl.textContent = message;
-        if (typeof undoCallback === 'function') {
-          lastUndo = undoCallback;
-          undoBtn.style.display = 'inline-block';
-        } else {
-          lastUndo = null;
-          undoBtn.style.display = 'none';
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(this.getAttribute('data-tab'));
+        });
+      });
+
+      if (dockMicBtn) dockMicBtn.addEventListener('click', startListening);
+      if (stickyMicBtn) stickyMicBtn.addEventListener('click', startListening);
+
+      document.getElementById('stickyAddBtn').addEventListener('click', function () {
+        openConfirmCard({
+          type: 'expense',
+          amount: 0,
+          note: '',
+          category: 'Food & Drink',
+          paymentMode: state.settings.defaultPayment || 'UPI',
+          date: todayISO()
+        });
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', function () {
+        const isDark = document.documentElement.classList.contains('dark');
+        state.settings.theme = isDark ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+        renderSettings();
+      });
+
+      document.getElementById('quickBudgetBtn').addEventListener('click', function () {
+        document.getElementById('modalBudgetInput').value = state.settings.monthlyBudget > 0 ? String(state.settings.monthlyBudget) : '';
+        openModal('budgetModal');
+      });
+
+      document.getElementById('heroSummaryPill').addEventListener('click', function () {
+        switchTab('insights');
+      });
+
+      document.getElementById('quickIncomeBtn').addEventListener('click', function () {
+        openConfirmCard({
+          type: 'income',
+          amount: 0,
+          note: '',
+          category: 'Income / Salary',
+          paymentMode: state.settings.defaultPayment || 'UPI',
+          date: todayISO()
+        });
+      });
+
+      document.getElementById('quickExpenseBtn').addEventListener('click', function () {
+        openConfirmCard({
+          type: 'expense',
+          amount: 0,
+          note: '',
+          category: 'Food & Drink',
+          paymentMode: state.settings.defaultPayment || 'UPI',
+          date: todayISO()
+        });
+      });
+
+      quickInputEl.addEventListener('input', function () {
+        updateQuickClearVisibility();
+        updateLiveParsePreview();
+      });
+
+      quickInputEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleParseTrigger();
         }
+      });
 
-        toast.classList.add('show');
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          toast.classList.remove('show');
-        }, 3800);
+      quickClearBtn.addEventListener('click', function () {
+        quickInputEl.value = '';
+        updateQuickClearVisibility();
+        updateLiveParsePreview();
+        quickInputEl.focus();
+      });
+
+      document.getElementById('parseBtn').addEventListener('click', handleParseTrigger);
+
+      voiceCancelBtn.addEventListener('click', function () {
+        cancelledByUser = true;
+        cleanupRecognition();
+        hideVoiceBanner();
+      });
+
+      voiceStopBtn.addEventListener('click', function () {
+        finalizeVoiceInput(latestTranscript);
+      });
+
+      liveParsePreviewEl.addEventListener('click', function () {
+        handleParseTrigger();
+      });
+
+      document.getElementById('manualToggleBtn').addEventListener('click', function () {
+        openConfirmCard({
+          type: 'expense',
+          amount: 0,
+          note: '',
+          category: 'Food & Drink',
+          paymentMode: state.settings.defaultPayment || 'UPI',
+          date: todayISO()
+        });
+      });
+
+      document.getElementById('toggleSearchFilterBtn').addEventListener('click', function () {
+        const drawer = document.getElementById('searchFilterDrawer');
+        const isHidden = drawer.style.display === 'none';
+        drawer.style.display = isHidden ? 'block' : 'none';
+        this.textContent = isHidden ? 'Hide' : 'Filter';
+      });
+
+      document.getElementById('searchInput').addEventListener('input', function () {
+        searchQuery = this.value;
+        renderHome();
+      });
+
+      // Review Modal Events
+      function commitReviewModal() {
+        const rawAmt = document.getElementById('entryAmount').value.replace(/,/g, '').trim();
+        const amt = parseFloat(rawAmt);
+        if (!amt || amt <= 0) {
+          showToast('Please enter a valid amount');
+          document.getElementById('entryAmount').focus();
+          return;
+        }
+        const tx = addTransaction({
+          type: draft ? draft.type : 'expense',
+          amount: amt,
+          note: document.getElementById('entryNote').value.trim(),
+          category: draft ? draft.category : 'Other',
+          paymentMode: draft ? draft.paymentMode : (state.settings.defaultPayment || 'UPI'),
+          date: document.getElementById('entryDate').value || todayISO()
+        });
+        quickInputEl.value = '';
+        updateQuickClearVisibility();
+        updateLiveParsePreview();
+        closeConfirmCard();
+        showToast((tx.type === 'income' ? 'Added +' : 'Saved ') + formatMoney(tx.amount) + ' · ' + tx.note);
       }
 
-      function openEditModal(id) {
-        const tx = state.transactions.find(t => t.id === id);
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmCard);
+      document.getElementById('confirmNavSaveBtn').addEventListener('click', commitReviewModal);
+      document.getElementById('saveEntryBtn').addEventListener('click', commitReviewModal);
+
+      document.getElementById('typeExpenseBtn').addEventListener('click', function () {
+        if (!draft) return;
+        draft.type = 'expense';
+        if (draft.category === 'Income / Salary') draft.category = 'Food & Drink';
+        syncDraftTypeUI();
+        renderCategoryChips();
+      });
+
+      document.getElementById('typeIncomeBtn').addEventListener('click', function () {
+        if (!draft) return;
+        draft.type = 'income';
+        draft.category = 'Income / Salary';
+        syncDraftTypeUI();
+        renderCategoryChips();
+      });
+
+      document.querySelectorAll('#paymentModeGroup .seg-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!draft) return;
+          draft.paymentMode = this.getAttribute('data-mode');
+          syncPaymentModeUI();
+        });
+      });
+
+      document.getElementById('reviewModal').addEventListener('click', function (e) {
+        if (e.target === this) closeConfirmCard();
+      });
+
+      // Edit Modal Events
+      document.getElementById('editTypeExpense').addEventListener('click', function () {
+        this.classList.add('active', 'expense');
+        document.getElementById('editTypeIncome').classList.remove('active', 'income');
+        document.getElementById('editAmountBox').classList.remove('is-income');
+        document.getElementById('editAmountCaption').textContent = 'Expense Amount';
+      });
+
+      document.getElementById('editTypeIncome').addEventListener('click', function () {
+        this.classList.add('active', 'income');
+        document.getElementById('editTypeExpense').classList.remove('active', 'expense');
+        document.getElementById('editAmountBox').classList.add('is-income');
+        document.getElementById('editAmountCaption').textContent = 'Income Amount';
+      });
+
+      function commitEditModal() {
+        if (!editingId) return;
+        const tx = state.transactions.find(function (t) { return t.id === editingId; });
         if (!tx) return;
-        editingId = id;
+        const rawAmt = document.getElementById('editAmount').value.replace(/,/g, '').trim();
+        const amt = parseFloat(rawAmt);
+        if (!amt || amt <= 0) {
+          showToast('Please enter a valid amount');
+          return;
+        }
+        tx.type = document.getElementById('editTypeIncome').classList.contains('active') ? 'income' : 'expense';
+        tx.amount = amt;
+        tx.note = document.getElementById('editNote').value.trim() || tx.note;
+        tx.date = document.getElementById('editDate').value || tx.date;
+        tx.category = document.getElementById('editCategory').value || tx.category;
+        tx.paymentMode = document.getElementById('editPayment').value || tx.paymentMode;
 
-        const editSymEl = document.getElementById('editCurrencyPrefix');
-        if (editSymEl) editSymEl.textContent = (CURRENCIES[state.settings.currency] || '₹').trim();
-
-        const catSel = document.getElementById('editCategory');
-        catSel.innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c.id)}">${c.emoji} ${escapeHtml(c.id)}</option>`).join('');
-
-        document.getElementById('editAmount').value = tx.amount;
-        document.getElementById('editDate').value = tx.date;
-        document.getElementById('editNote').value = tx.note;
-        catSel.value = tx.category;
-        document.getElementById('editPayment').value = tx.payment || 'UPI';
-
-        const isInc = tx.type === 'income';
-        document.getElementById('editTypeExpense').classList.toggle('active', !isInc);
-        document.getElementById('editTypeExpense').classList.toggle('expense', !isInc);
-        document.getElementById('editTypeIncome').classList.toggle('active', isInc);
-        document.getElementById('editTypeIncome').classList.toggle('income', isInc);
-
-        document.getElementById('editModal').classList.add('open');
-        document.body.style.overflow = 'hidden';
+        saveState();
+        renderAll();
+        closeEditModal();
+        showToast('Entry updated');
       }
 
-      function closeEditModal() {
-        editingId = null;
-        document.getElementById('editModal').classList.remove('open');
-        document.body.style.overflow = '';
-      }
+      document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+      document.getElementById('editNavSaveBtn').addEventListener('click', commitEditModal);
+      document.getElementById('updateEntryBtn').addEventListener('click', commitEditModal);
 
-      function openConfirmAction(title, desc, onConfirm) {
-        document.getElementById('confirmActionTitle').textContent = title;
-        document.getElementById('confirmActionDesc').textContent = desc;
-        pendingConfirmCallback = onConfirm;
-        document.getElementById('confirmActionModal').classList.add('open');
-        document.body.style.overflow = 'hidden';
-      }
+      document.getElementById('deleteEntryBtn').addEventListener('click', function () {
+        const targetId = editingId;
+        closeEditModal();
+        if (targetId) deleteTransactionById(targetId);
+      });
 
-      function closeConfirmAction() {
+      document.getElementById('editModal').addEventListener('click', function (e) {
+        if (e.target === this) closeEditModal();
+      });
+
+      // Confirm Action Sheet Events
+      document.getElementById('confirmActionOk').addEventListener('click', function () {
+        closeModal('confirmActionModal');
+        if (typeof pendingConfirmCallback === 'function') {
+          const fn = pendingConfirmCallback;
+          pendingConfirmCallback = null;
+          fn();
+        }
+      });
+
+      document.getElementById('confirmActionCancel').addEventListener('click', function () {
         pendingConfirmCallback = null;
-        document.getElementById('confirmActionModal').classList.remove('open');
-        document.body.style.overflow = '';
+        closeModal('confirmActionModal');
+      });
+
+      document.getElementById('confirmActionModal').addEventListener('click', function (e) {
+        if (e.target === this) {
+          pendingConfirmCallback = null;
+          closeModal('confirmActionModal');
+        }
+      });
+
+      // Budget Modal Events
+      function commitBudgetModal() {
+        const val = parseFloat(document.getElementById('modalBudgetInput').value.replace(/,/g, '').trim()) || 0;
+        state.settings.monthlyBudget = Math.max(0, val);
+        saveState();
+        renderAll();
+        closeModal('budgetModal');
+        showToast(val > 0 ? 'Monthly budget set to ' + formatMoney(val) : 'Monthly budget cleared');
       }
 
-      function openBudgetModal() {
-        document.getElementById('modalBudgetInput').value = state.settings.monthlyBudget || '';
-        document.getElementById('budgetModal').classList.add('open');
-        document.body.style.overflow = 'hidden';
-        setTimeout(() => document.getElementById('modalBudgetInput').focus(), 80);
-      }
+      document.getElementById('budgetModalCancel').addEventListener('click', function () {
+        closeModal('budgetModal');
+      });
+      document.getElementById('budgetNavSaveBtn').addEventListener('click', commitBudgetModal);
+      document.getElementById('budgetModalSave').addEventListener('click', commitBudgetModal);
+      document.getElementById('budgetModal').addEventListener('click', function (e) {
+        if (e.target === this) closeModal('budgetModal');
+      });
 
-      function closeBudgetModal() {
-        document.getElementById('budgetModal').classList.remove('open');
-        document.body.style.overflow = '';
-      }
+      // Toast Undo
+      document.getElementById('toastUndoBtn').addEventListener('click', function () {
+        if (typeof lastUndo === 'function') {
+          const fn = lastUndo;
+          lastUndo = null;
+          fn();
+          document.getElementById('toast').classList.remove('show');
+        }
+      });
 
-      /* ============================================================
-         CSV & JSON BACKUP HELPERS
-      ============================================================ */
+      // Insights Controls
+      document.getElementById('insightsBackBtn').addEventListener('click', function () {
+        switchTab('home');
+      });
+
+      document.getElementById('insightsCyclePeriodBtn').addEventListener('click', function () {
+        const order = ['7d', 'month', 'all'];
+        insightsPeriod = order[(order.indexOf(insightsPeriod) + 1) % order.length];
+        document.querySelectorAll('#insightsPeriodGroup .seg-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-period') === insightsPeriod);
+        });
+        renderInsights();
+      });
+
+      document.querySelectorAll('#insightsPeriodGroup .seg-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          insightsPeriod = this.getAttribute('data-period');
+          document.querySelectorAll('#insightsPeriodGroup .seg-btn').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          renderInsights();
+        });
+      });
+
+      document.getElementById('insightsResetCatBtn').addEventListener('click', function () {
+        highlightedCategory = null;
+        renderInsights();
+      });
+
+      // Settings Controls
+      document.getElementById('settingCurrency').addEventListener('change', function () {
+        state.settings.currency = this.value;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('settingLocale').addEventListener('change', function () {
+        state.settings.locale = this.value;
+        saveState();
+      });
+
+      document.getElementById('settingDefaultPayment').addEventListener('change', function () {
+        state.settings.defaultPayment = this.value;
+        saveState();
+      });
+
+      document.getElementById('settingBudget').addEventListener('change', function () {
+        const val = parseFloat(this.value.replace(/,/g, '').trim()) || 0;
+        state.settings.monthlyBudget = Math.max(0, val);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('settingAutoSave').addEventListener('change', function () {
+        state.settings.autoSaveVoice = this.checked;
+        saveState();
+      });
+
+      document.getElementById('settingTheme').addEventListener('change', function () {
+        state.settings.theme = this.value;
+        saveState();
+        applyTheme();
+      });
+
+      document.getElementById('settingFontStyle').addEventListener('change', function () {
+        state.settings.fontStyle = this.value;
+        saveState();
+        applyFontStyle();
+      });
+
       function triggerDownload(filename, content, mimeType) {
         const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
@@ -4384,399 +4680,85 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
       }
 
-      function exportCSV() {
-        if (state.transactions.length === 0) {
-          showToast('No transactions to export');
-          return;
-        }
-        const headers = ['Date', 'Type', 'Category', 'Note', 'Amount', 'Payment'];
-        const rows = state.transactions.map(t => [
-          t.date,
-          t.type,
-          `"${String(t.category || '').replace(/"/g, '""')}"`,
-          `"${String(t.note || '').replace(/"/g, '""')}"`,
-          t.amount,
-          t.payment || 'UPI'
-        ].join(','));
-        const csv = [headers.join(','), ...rows].join('\n');
-        triggerDownload(`personal-accountant-expenses-${getTodayISO()}.csv`, csv, 'text/csv;charset=utf-8;');
-        showToast('Exported CSV file');
-      }
-
-      function exportJSON() {
-        const payload = JSON.stringify(state, null, 2);
-        triggerDownload(`personal-accountant-backup-${getTodayISO()}.json`, payload, 'application/json');
-        showToast('Exported JSON backup');
-      }
-
-      /* ============================================================
-         EVENT LISTENERS & WIRING
-      ============================================================ */
-      function openManualEntryPopup(presetType = 'expense') {
-        openConfirmCard({
-          type: presetType,
-          amount: '',
-          note: '',
-          category: presetType === 'income' ? 'Income / Salary' : 'Food & Drink',
-          payment: state.settings.defaultPayment,
-          date: getTodayISO()
-        }, presetType === 'income' ? 'Log Income' : 'Log Expense');
-      }
-
-      document.getElementById('manualToggleBtn').addEventListener('click', () => openManualEntryPopup('expense'));
-      document.getElementById('quickIncomeBtn').addEventListener('click', () => openManualEntryPopup('income'));
-      document.getElementById('quickExpenseBtn').addEventListener('click', () => openManualEntryPopup('expense'));
-      document.getElementById('dockQuickAddBtn').addEventListener('click', () => openManualEntryPopup('expense'));
-      const stickyAddBtn = document.getElementById('stickyAddBtn');
-      if (stickyAddBtn) stickyAddBtn.addEventListener('click', () => openManualEntryPopup('expense'));
-      document.getElementById('heroSummaryPill').addEventListener('click', openBudgetModal);
-      document.getElementById('quickBudgetBtn').addEventListener('click', openBudgetModal);
-
-      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmCard);
-      document.getElementById('reviewModal').addEventListener('click', (e) => {
-        if (e.target === e.currentTarget) closeConfirmCard();
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          if (document.getElementById('reviewModal').classList.contains('open')) closeConfirmCard();
-          if (document.getElementById('editModal').classList.contains('open')) closeEditModal();
-          if (document.getElementById('confirmActionModal').classList.contains('open')) closeConfirmAction();
-          if (document.getElementById('budgetModal').classList.contains('open')) closeBudgetModal();
-        }
-      });
-
-      document.getElementById('typeExpenseBtn').addEventListener('click', () => {
-        if (!draft) return;
-        draft.type = 'expense';
-        if (draft.category === 'Income / Salary') {
-          draft.category = 'Food & Drink';
-          renderCategoryChips();
-        }
-        syncDraftTypeUI();
-      });
-
-      document.getElementById('typeIncomeBtn').addEventListener('click', () => {
-        if (!draft) return;
-        draft.type = 'income';
-        draft.category = 'Income / Salary';
-        syncDraftTypeUI();
-        renderCategoryChips();
-      });
-
-      document.querySelectorAll('#paymentModeGroup .seg-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (!draft) return;
-          draft.payment = btn.getAttribute('data-mode');
-          syncPaymentModeUI();
+      document.getElementById('exportCsvBtn').addEventListener('click', function () {
+        const header = ['Date', 'Type', 'Amount', 'Currency', 'Category', 'PaymentMode', 'Note'];
+        const rows = state.transactions.map(function (tx) {
+          return [
+            tx.date,
+            tx.type,
+            tx.amount,
+            state.settings.currency,
+            '"' + String(tx.category || '').replace(/"/g, '""') + '"',
+            tx.paymentMode || 'UPI',
+            '"' + String(tx.note || '').replace(/"/g, '""') + '"'
+          ].join(',');
         });
+        const csv = [header.join(',')].concat(rows).join('\n');
+        triggerDownload('personal-accountant-expenses-' + todayISO() + '.csv', csv, 'text/csv;charset=utf-8');
+        showToast('CSV exported');
       });
 
-      function commitReviewPopupSave() {
-        if (!draft) return;
-        const rawAmt = document.getElementById('entryAmount').value.replace(/,/g, '').trim();
-        const amt = parseFloat(rawAmt);
-        if (isNaN(amt) || amt <= 0) {
-          showToast('Please enter a valid amount');
-          document.getElementById('entryAmount').focus();
-          return;
-        }
-        const note = document.getElementById('entryNote').value.trim() || draft.category;
-        const date = document.getElementById('entryDate').value || getTodayISO();
-        const savedType = draft.type;
-
-        addTransaction({
-          type: draft.type,
-          amount: amt,
-          note,
-          category: draft.category,
-          payment: draft.payment,
-          date
-        });
-
-        quickInput.value = '';
-        updateLiveParsePreview();
-        closeConfirmCard();
-        showToast(`Added ${note} (${formatCurrency(amt, true, savedType)})`);
-      }
-
-      document.getElementById('saveEntryBtn').addEventListener('click', commitReviewPopupSave);
-      document.getElementById('confirmNavSaveBtn').addEventListener('click', commitReviewPopupSave);
-
-      // Search input & drawer toggle
-      document.getElementById('searchInput').addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        renderTransactionList();
+      document.getElementById('exportJsonBtn').addEventListener('click', function () {
+        triggerDownload('personal-accountant-backup-' + todayISO() + '.json', JSON.stringify(state, null, 2), 'application/json');
+        showToast('JSON backup exported');
       });
 
-      document.getElementById('toggleSearchFilterBtn').addEventListener('click', () => {
-        const drawer = document.getElementById('searchFilterDrawer');
-        const isHidden = drawer.style.display === 'none';
-        drawer.style.display = isHidden ? 'block' : 'none';
-        if (isHidden) document.getElementById('searchInput').focus();
-      });
-
-      // Bottom Floating Pill Dock Navigation
-      function updateStickyNavTitle(tab) {
-        const titleEl = document.getElementById('stickyNavTitle');
-        if (!titleEl) return;
-        const map = {
-          home: 'Personal Accountant',
-          insights: 'Spending Analytics',
-          settings: 'Settings'
-        };
-        titleEl.textContent = map[tab] || 'Personal Accountant';
-      }
-
-      function switchToTab(tab) {
-        activeTab = tab;
-        updateStickyNavTitle(tab);
-        document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
-        document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${tab}`));
-        window.scrollTo({ top: 0, behavior: 'instant' });
-        if (tab === 'insights') renderInsights();
-        if (tab === 'settings') renderSettings();
-      }
-
-      window.addEventListener('scroll', () => {
-        const stickyNav = document.getElementById('stickyGlassNav');
-        if (!stickyNav) return;
-        stickyNav.classList.toggle('visible', window.scrollY > 56);
-      }, { passive: true });
-
-      document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetTab = btn.getAttribute('data-tab');
-          if (targetTab) switchToTab(targetTab);
-        });
-      });
-
-      // Insights Controls
-      document.getElementById('insightsBackBtn').addEventListener('click', () => switchToTab('home'));
-
-      document.querySelectorAll('#insightsPeriodGroup .seg-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          insightsPeriod = btn.getAttribute('data-period') || 'month';
-          document.querySelectorAll('#insightsPeriodGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
-          renderInsights();
-        });
-      });
-
-      document.getElementById('insightsCyclePeriodBtn').addEventListener('click', () => {
-        const order = ['7d', 'month', 'all'];
-        const next = order[(order.indexOf(insightsPeriod) + 1) % order.length];
-        insightsPeriod = next;
-        document.querySelectorAll('#insightsPeriodGroup .seg-btn').forEach(b => {
-          b.classList.toggle('active', b.getAttribute('data-period') === next);
-        });
-        renderInsights();
-      });
-
-      document.getElementById('insightsResetCatBtn').addEventListener('click', () => {
-        highlightedCategory = null;
-        renderInsights();
-      });
-
-      // Theme Toggle Button
-      document.getElementById('themeToggleBtn').addEventListener('click', () => {
-        const currentlyDark = document.documentElement.classList.contains('dark');
-        state.settings.theme = currentlyDark ? 'light' : 'dark';
-        saveState();
-        applyTheme(state.settings.theme);
-        if (activeTab === 'settings') renderSettings();
-      });
-
-      if (window.matchMedia) {
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-          if (state.settings.theme === 'system') applyTheme('system');
-        });
-      }
-
-      // Edit Transaction Modal Controls
-      document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
-      document.getElementById('editModal').addEventListener('click', (e) => {
-        if (e.target === e.currentTarget) closeEditModal();
-      });
-
-      document.getElementById('editTypeExpense').addEventListener('click', () => {
-        document.getElementById('editTypeExpense').classList.add('active', 'expense');
-        document.getElementById('editTypeIncome').classList.remove('active', 'income');
-      });
-
-      document.getElementById('editTypeIncome').addEventListener('click', () => {
-        document.getElementById('editTypeIncome').classList.add('active', 'income');
-        document.getElementById('editTypeExpense').classList.remove('active', 'expense');
-      });
-
-      function commitEditModalSave() {
-        if (!editingId) return;
-        const rawAmt = document.getElementById('editAmount').value.replace(/,/g, '').trim();
-        const amt = parseFloat(rawAmt);
-        if (isNaN(amt) || amt <= 0) {
-          showToast('Please enter a valid amount');
-          document.getElementById('editAmount').focus();
-          return;
-        }
-        const isInc = document.getElementById('editTypeIncome').classList.contains('active');
-        const note = document.getElementById('editNote').value.trim() || 'Expense';
-        const date = document.getElementById('editDate').value || getTodayISO();
-        const category = document.getElementById('editCategory').value || 'Other';
-        const payment = document.getElementById('editPayment').value || 'UPI';
-
-        updateTransaction(editingId, {
-          type: isInc ? 'income' : 'expense',
-          amount: amt,
-          note,
-          date,
-          category,
-          payment
-        });
-        closeEditModal();
-        showToast('Updated entry');
-      }
-
-      document.getElementById('updateEntryBtn').addEventListener('click', commitEditModalSave);
-      document.getElementById('editNavSaveBtn').addEventListener('click', commitEditModalSave);
-
-      document.getElementById('deleteEntryBtn').addEventListener('click', () => {
-        if (!editingId) return;
-        const targetId = editingId;
-        closeEditModal();
-        deleteTransaction(targetId);
-      });
-
-      // Confirm Action Sheet Controls
-      document.getElementById('confirmActionCancel').addEventListener('click', closeConfirmAction);
-      document.getElementById('confirmActionModal').addEventListener('click', (e) => {
-        if (e.target === e.currentTarget) closeConfirmAction();
-      });
-      document.getElementById('confirmActionOk').addEventListener('click', () => {
-        const fn = pendingConfirmCallback;
-        closeConfirmAction();
-        if (typeof fn === 'function') fn();
-      });
-
-      // Budget Modal Controls
-      function commitBudgetSave() {
-        const raw = document.getElementById('modalBudgetInput').value.replace(/,/g, '').trim();
-        const val = parseFloat(raw);
-        state.settings.monthlyBudget = !isNaN(val) && val > 0 ? val : 0;
-        saveState();
-        closeBudgetModal();
-        renderAll();
-        showToast(state.settings.monthlyBudget > 0 ? 'Monthly budget updated' : 'Monthly budget cleared');
-      }
-
-      document.getElementById('budgetModalCancel').addEventListener('click', closeBudgetModal);
-      document.getElementById('budgetModal').addEventListener('click', (e) => {
-        if (e.target === e.currentTarget) closeBudgetModal();
-      });
-      document.getElementById('budgetModalSave').addEventListener('click', commitBudgetSave);
-      document.getElementById('budgetNavSaveBtn').addEventListener('click', commitBudgetSave);
-
-      // Toast Undo Button
-      document.getElementById('toastUndoBtn').addEventListener('click', () => {
-        if (typeof lastUndo === 'function') {
-          const fn = lastUndo;
-          lastUndo = null;
-          fn();
-        }
-        document.getElementById('toast').classList.remove('show');
-      });
-
-      // Settings Controls
-      document.getElementById('settingCurrency').addEventListener('change', (e) => {
-        state.settings.currency = e.target.value;
-        saveState();
-        renderAll();
-      });
-
-      document.getElementById('settingLocale').addEventListener('change', (e) => {
-        state.settings.locale = e.target.value;
-        saveState();
-        showToast('Voice language updated');
-      });
-
-      document.getElementById('settingDefaultPayment').addEventListener('change', (e) => {
-        state.settings.defaultPayment = e.target.value;
-        saveState();
-      });
-
-      document.getElementById('settingBudget').addEventListener('change', (e) => {
-        const val = parseFloat(e.target.value.replace(/,/g, '').trim());
-        state.settings.monthlyBudget = !isNaN(val) && val > 0 ? val : 0;
-        saveState();
-        renderAll();
-        showToast('Budget saved');
-      });
-
-      document.getElementById('settingAutoSave').addEventListener('change', (e) => {
-        state.settings.autoSaveVoice = e.target.checked;
-        saveState();
-      });
-
-      document.getElementById('settingTheme').addEventListener('change', (e) => {
-        state.settings.theme = e.target.value;
-        saveState();
-        applyTheme(state.settings.theme);
-      });
-
-      document.getElementById('settingFontStyle').addEventListener('change', (e) => {
-        state.settings.fontStyle = e.target.value;
-        saveState();
-        applyFontStyle(state.settings.fontStyle);
-        showToast('Font style updated');
-      });
-
-      document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
-      document.getElementById('exportJsonBtn').addEventListener('click', exportJSON);
-
-      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      document.getElementById('importJsonInput').addEventListener('change', function (e) {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = function (ev) {
+        reader.onload = function (evt) {
           try {
-            const parsed = JSON.parse(String(ev.target.result || ''));
+            const parsed = JSON.parse(String(evt.target.result || ''));
             if (!parsed || !Array.isArray(parsed.transactions)) {
               showToast('Invalid backup file');
               return;
             }
             state.transactions = parsed.transactions;
-            if (parsed.settings && typeof parsed.settings === 'object') {
+            if (parsed.settings) {
               state.settings = Object.assign({}, state.settings, parsed.settings);
             }
             saveState();
-            applyFontStyle(state.settings.fontStyle);
-            applyTheme(state.settings.theme);
+            applyFontStyle();
+            applyTheme();
             renderAll();
-            showToast(`Restored ${state.transactions.length} entries`);
+            showToast('Restored ' + state.transactions.length + ' entries');
           } catch (err) {
-            showToast('Could not read JSON file');
+            showToast('Could not read JSON backup');
           }
         };
         reader.readAsText(file);
-        e.target.value = '';
+        this.value = '';
       });
 
-      document.getElementById('clearAllBtn').addEventListener('click', () => {
-        openConfirmAction(
-          'Clear All Data?',
-          'This will permanently remove all saved transactions on this device.',
-          () => {
+      document.getElementById('clearAllBtn').addEventListener('click', function () {
+        askConfirm(
+          'Clear All Transactions?',
+          'This will permanently remove all saved entries on this device.',
+          'Delete Everything',
+          function () {
             state.transactions = [];
             saveState();
             renderAll();
-            showToast('All data cleared');
+            showToast('All entries cleared');
           }
         );
       });
 
-      document.getElementById('iosGuideToggle').addEventListener('click', () => {
+      document.getElementById('iosGuideToggle').addEventListener('click', function () {
         document.getElementById('iosGuideBody').classList.toggle('open');
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeConfirmCard();
+          closeEditModal();
+          closeModal('budgetModal');
+          closeModal('confirmActionModal');
+        }
       });
 
       /* ============================================================
@@ -4784,8 +4766,8 @@
       ============================================================ */
       initAppIcons();
       loadState();
-      applyFontStyle(state.settings.fontStyle);
-      applyTheme(state.settings.theme);
+      applyFontStyle();
+      applyTheme();
       renderAll();
     })();
   </script>
