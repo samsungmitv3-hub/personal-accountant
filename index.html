@@ -2135,12 +2135,12 @@
       transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
 
-    .floating-mic-btn:active {
-      transform: scale(0.95);
+    .floating-mic-btn svg {
+      pointer-events: none;
     }
 
     .floating-mic-btn:active {
-      transform: scale(0.92);
+      transform: scale(0.95);
     }
 
     /* ============================================================
@@ -3835,8 +3835,11 @@
       let meterRafId = null;
       let isListening = false;
       let isHoldingMic = false;
+      let activePointerId = null;
+      let captureReadyAt = 0;
       let pressStartedAt = 0;
       let releaseTailTimer = null;
+      let flushStopTimer = null;
       let cancelledByUser = false;
       let latestTranscript = '';
       let silenceFinishTimer = null;
@@ -3916,11 +3919,15 @@
         clearTimeout(silenceFinishTimer);
         clearTimeout(maxTimeoutTimer);
         clearTimeout(releaseTailTimer);
+        clearTimeout(flushStopTimer);
         silenceFinishTimer = null;
         maxTimeoutTimer = null;
         releaseTailTimer = null;
+        flushStopTimer = null;
         isListening = false;
         isHoldingMic = false;
+        activePointerId = null;
+        captureReadyAt = 0;
         setMicButtonsListening(false, false);
 
         if (voiceWaveformEl) {
@@ -3945,6 +3952,7 @@
 
         if (activeRecognition) {
           try {
+            activeRecognition.onstart = null;
             activeRecognition.onresult = null;
             activeRecognition.onerror = null;
             activeRecognition.onend = null;
@@ -4003,7 +4011,7 @@
           return;
         }
 
-        const captured = (latestTranscript || quickInputEl.value || '').trim();
+        const captured = latestTranscript.trim();
         if (captured) {
           finalizeVoiceInput(captured);
           return;
@@ -4015,18 +4023,18 @@
           } catch (err) {
             // Ignore stop errors
           }
-          setTimeout(function () {
-            if (isListening) {
-              const flushed = (latestTranscript || quickInputEl.value || '').trim();
-              if (!flushed) {
-                cleanupRecognition();
-                hideVoiceBanner();
-                showToast('No speech heard — hold mic & speak, then release');
-              } else {
-                finalizeVoiceInput(flushed);
-              }
+          clearTimeout(flushStopTimer);
+          flushStopTimer = setTimeout(function () {
+            if (!isListening) return;
+            const flushed = latestTranscript.trim();
+            if (!flushed) {
+              cleanupRecognition();
+              hideVoiceBanner();
+              showToast('No speech heard — hold mic & speak, then release');
+            } else {
+              finalizeVoiceInput(flushed);
             }
-          }, 380);
+          }, 1100);
           return;
         }
 
@@ -4133,12 +4141,12 @@
         }
       }
 
-      async function startDirectAiAudioCapture(fallbackToSpeechRec) {
+      async function startDirectAiAudioCapture(fallbackToSpeechRec, allowAfterRelease) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
           if (fallbackToSpeechRec && SpeechRecognitionAPI) {
             startBrowserSpeechRecognition(false);
           } else {
-            showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your iPhone keyboard to dictate!');
+            showVoiceFallbackBanner('Mic unavailable here — tap the text box and use your keyboard 🎤 dictation!');
           }
           return;
         }
@@ -4152,12 +4160,18 @@
             }
           });
 
-          // If user released finger or cancelled during the browser mic permission prompt
-          if (cancelledByUser || !isHoldingMic) {
+          if (cancelledByUser) {
             stream.getTracks().forEach(function (t) { t.stop(); });
             cancelledByUser = false;
             isHoldingMic = false;
-            showToast('Mic ready — press and hold to speak');
+            return;
+          }
+
+          // If user lifted their finger while granting the browser microphone permission dialog
+          if (!isHoldingMic && !allowAfterRelease) {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            hideVoiceBanner();
+            showToast('Mic enabled! Now press & hold to speak');
             return;
           }
 
@@ -4183,10 +4197,14 @@
           const rec = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
           const actualMime = ((rec.mimeType || chosenMime || 'audio/webm').split(';')[0]).trim();
           const recordingStartedAt = Date.now();
+          captureReadyAt = recordingStartedAt;
           activeMediaRecorder = rec;
           isListening = true;
-          setMicButtonsListening(true, true);
-          showVoiceListeningBanner('🎙️ Hold & speak… release to finish', true);
+          setMicButtonsListening(true, isHoldingMic);
+          showVoiceListeningBanner(
+            isHoldingMic ? '🎙️ Hold & speak… release to finish' : '🎙️ Speak now… (auto-finishes in 4s)',
+            true
+          );
 
           startMicLevelMonitor(stream);
 
@@ -4206,7 +4224,7 @@
               return;
             }
             const blob = new Blob(chunks, { type: actualMime });
-            if (blob.size === 0 || (durationMs < 250 && blob.size < 100)) {
+            if (blob.size === 0 || (durationMs < 200 && blob.size < 100)) {
               hideVoiceBanner();
               showToast('Press & hold mic to speak, then release');
               return;
@@ -4224,7 +4242,7 @@
               const base64 = dataUrl.indexOf(',') !== -1 ? dataUrl.split(',')[1] : '';
               if (!base64) {
                 hideVoiceBanner();
-                showVoiceFallbackBanner('Could not read audio — try iPhone Keyboard Dictation 🎤 below!');
+                showVoiceFallbackBanner('Could not read audio — tap the text box & use keyboard 🎤 dictation!');
                 return;
               }
               const aiRes = await parseWithGeminiAI({
@@ -4242,7 +4260,7 @@
                 showToast('Switching to browser voice recognition…');
                 startBrowserSpeechRecognition(false);
               } else {
-                showVoiceFallbackBanner('Could not transcribe — tap box & use iPhone Keyboard Dictation 🎤!');
+                showVoiceFallbackBanner('Could not transcribe — tap text box & use keyboard 🎤 dictation!');
               }
             };
             reader.readAsDataURL(blob);
@@ -4252,13 +4270,13 @@
 
           maxTimeoutTimer = setTimeout(function () {
             stopAndSendAudioRecording();
-          }, 30000);
+          }, allowAfterRelease && !isHoldingMic ? 4500 : 30000);
         } catch (err) {
           cleanupRecognition();
           if (fallbackToSpeechRec && SpeechRecognitionAPI) {
             startBrowserSpeechRecognition(false);
           } else {
-            showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your iPhone keyboard to dictate!');
+            showVoiceFallbackBanner('Mic blocked by browser — tap text box & press keyboard 🎤 dictation!');
           }
         }
       }
@@ -4266,9 +4284,9 @@
       function startBrowserSpeechRecognition(allowAiAudioFallback) {
         if (!SpeechRecognitionAPI) {
           if (allowAiAudioFallback && state.settings.aiVoiceEnabled) {
-            startDirectAiAudioCapture(false);
+            startDirectAiAudioCapture(false, false);
           } else {
-            showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your iPhone keyboard to dictate!');
+            showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your keyboard to dictate!');
           }
           return;
         }
@@ -4286,6 +4304,15 @@
           setMicButtonsListening(true, true);
           showVoiceListeningBanner('🎙️ Hold & speak… release to finish', false);
 
+          rec.onstart = function () {
+            captureReadyAt = Date.now();
+            if (!isHoldingMic && !latestTranscript) {
+              cleanupRecognition();
+              hideVoiceBanner();
+              showToast('Mic ready! Press & hold mic to speak');
+            }
+          };
+
           rec.onresult = function (event) {
             let interim = '';
             for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -4297,17 +4324,22 @@
                 interim += (interim ? ' ' : '') + piece;
               }
             }
-            latestTranscript = (finalCommitted + (interim ? ' ' + interim : '')).trim();
-            if (latestTranscript) {
+            const combined = (finalCommitted + (interim ? ' ' + interim : '')).trim();
+            if (combined) {
+              latestTranscript = combined;
               quickInputEl.value = latestTranscript;
               syncClearButton();
               updateLiveParsePreview();
-              showVoiceListeningBanner('“' + latestTranscript + '” · Release to finish', false);
+              showVoiceListeningBanner(
+                isHoldingMic ? '“' + latestTranscript + '” · Release to finish' : '“' + latestTranscript + '”',
+                false
+              );
             }
           };
 
           rec.onerror = function (event) {
             const errCode = event && event.error ? event.error : 'unknown';
+            const wasStillHolding = isHoldingMic;
             cleanupRecognition();
             if (errCode === 'aborted' || cancelledByUser) {
               cancelledByUser = false;
@@ -4320,15 +4352,27 @@
               return;
             }
             if (allowAiAudioFallback && state.settings.aiVoiceEnabled) {
-              startDirectAiAudioCapture(false);
+              startDirectAiAudioCapture(false, wasStillHolding);
               return;
             }
-            showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your iPhone keyboard to dictate!');
+            showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your keyboard to dictate!');
           };
 
           rec.onend = function () {
-            if (isListening && !cancelledByUser) {
-              finalizeVoiceInput(latestTranscript);
+            if (!isListening) return;
+            if (cancelledByUser) {
+              cancelledByUser = false;
+              cleanupRecognition();
+              hideVoiceBanner();
+              return;
+            }
+            const finalSpoken = latestTranscript.trim();
+            if (finalSpoken) {
+              finalizeVoiceInput(finalSpoken);
+            } else {
+              cleanupRecognition();
+              hideVoiceBanner();
+              showToast('Didn’t catch that — hold mic, speak clearly, then release');
             }
           };
 
@@ -4336,9 +4380,9 @@
         } catch (err) {
           cleanupRecognition();
           if (allowAiAudioFallback && state.settings.aiVoiceEnabled) {
-            startDirectAiAudioCapture(false);
+            startDirectAiAudioCapture(false, false);
           } else {
-            showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your iPhone keyboard to dictate!');
+            showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your keyboard to dictate!');
           }
         }
       }
@@ -4355,6 +4399,13 @@
         isHoldingMic = true;
         cancelledByUser = false;
         latestTranscript = '';
+        captureReadyAt = 0;
+
+        if (quickInputEl && quickInputEl.value) {
+          quickInputEl.value = '';
+          syncClearButton();
+          updateLiveParsePreview();
+        }
 
         if (SpeechRecognitionAPI) {
           startBrowserSpeechRecognition(true);
@@ -4362,17 +4413,27 @@
         }
 
         if (state.settings.aiVoiceEnabled) {
-          startDirectAiAudioCapture(false);
+          startDirectAiAudioCapture(false, false);
           return;
         }
 
-        showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your iPhone keyboard to dictate!');
+        showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your keyboard to dictate!');
       }
 
       function handleMicPressStart(e) {
+        if (e && e.type === 'pointerdown' && e.pointerType === 'mouse' && e.button !== 0) return;
         if (e && e.type === 'mousedown' && e.button !== 0) return;
         if (e && e.cancelable) e.preventDefault();
         if (isHoldingMic) return;
+
+        if (e && typeof e.pointerId === 'number' && dockMicBtn && dockMicBtn.setPointerCapture) {
+          activePointerId = e.pointerId;
+          try {
+            dockMicBtn.setPointerCapture(e.pointerId);
+          } catch (err) {
+            // Ignore pointer capture errors
+          }
+        }
 
         pressStartedAt = Date.now();
         if (navigator.vibrate) {
@@ -4381,25 +4442,44 @@
         startListening();
       }
 
-      function handleMicPressRelease() {
+      function handleMicPressRelease(e) {
         if (!isHoldingMic) return;
-        const holdDuration = Date.now() - pressStartedAt;
-        isHoldingMic = false;
+        if (e && typeof e.pointerId === 'number' && activePointerId !== null && e.pointerId !== activePointerId) {
+          return;
+        }
 
-        // Ignore brief accidental single taps instead of latching open
-        if (holdDuration < 280) {
+        const now = Date.now();
+        const holdDuration = now - pressStartedAt;
+        const activeCaptureDuration = captureReadyAt > 0 ? (now - captureReadyAt) : holdDuration;
+        isHoldingMic = false;
+        activePointerId = null;
+
+        // Ignore brief accidental single taps (<180ms) unless speech was already captured
+        if (holdDuration < 180 && !latestTranscript.trim()) {
           cancelListening();
           showToast('Hold mic button to speak, release when done');
           return;
         }
 
-        // Short 220ms tail buffer so the final syllable isn't clipped on release
+        // If mic permission dialog delayed activation and user released immediately on Allow
+        if (captureReadyAt === 0 && holdDuration >= 180) {
+          setMicButtonsListening(true, false);
+          return;
+        }
+
+        if (activeCaptureDuration < 160 && !latestTranscript.trim()) {
+          cancelListening();
+          showToast('Hold mic button while speaking, then release');
+          return;
+        }
+
+        // Short 240ms tail buffer so the final syllable isn't clipped on release
         setMicButtonsListening(true, false);
         showVoiceThinkingBanner('Finishing…');
         clearTimeout(releaseTailTimer);
         releaseTailTimer = setTimeout(function () {
           stopListening();
-        }, 220);
+        }, 240);
       }
 
       function syncClearButton() {
@@ -5765,8 +5845,9 @@
         });
         if (window.PointerEvent) {
           dockMicBtn.addEventListener('pointerdown', handleMicPressStart);
+          dockMicBtn.addEventListener('pointerup', handleMicPressRelease);
+          dockMicBtn.addEventListener('pointercancel', handleMicPressRelease);
           window.addEventListener('pointerup', handleMicPressRelease);
-          window.addEventListener('pointercancel', handleMicPressRelease);
         } else {
           dockMicBtn.addEventListener('touchstart', handleMicPressStart, { passive: false });
           window.addEventListener('touchend', handleMicPressRelease);
