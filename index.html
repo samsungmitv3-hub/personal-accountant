@@ -905,17 +905,12 @@
     }
 
     .tx-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
       position: relative;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .tx-row:active {
-      background: var(--surface-tile);
+      overflow: hidden;
+      background: var(--surface);
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .tx-row + .tx-row::before {
@@ -926,6 +921,95 @@
       right: 14px;
       height: 0.5px;
       background: var(--separator);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .tx-swipe-underlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease;
+    }
+
+    .tx-row.swiping .tx-swipe-underlay,
+    .tx-row.open-right .tx-swipe-underlay,
+    .tx-row.open-left .tx-swipe-underlay {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .tx-swipe-btn {
+      width: 84px;
+      border: none;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 0 8px;
+      transition: transform 0.16s ease;
+    }
+
+    .tx-swipe-btn.edit {
+      background: var(--accent);
+    }
+
+    .tx-swipe-btn.delete {
+      background: var(--expense);
+      margin-left: auto;
+    }
+
+    .tx-swipe-btn.armed {
+      transform: scale(1.08);
+    }
+
+    .tx-row-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      cursor: pointer;
+      will-change: transform;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease;
+    }
+
+    .tx-row.swiping .tx-row-content {
+      transition: none;
+    }
+
+    .tx-row-content:active {
+      background: var(--surface-tile);
+    }
+
+    .tx-row.removing {
+      max-height: 0 !important;
+      opacity: 0;
+      transition: max-height 0.24s ease, opacity 0.2s ease;
+    }
+
+    .swipe-hint-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      margin: -4px 4px 8px;
     }
 
     .tx-icon {
@@ -2078,6 +2162,12 @@
         <div class="section-head-row">
           <h2 class="section-head-title">Recent Transactions</h2>
           <button type="button" class="section-head-link" id="toggleSearchFilterBtn">Filter</button>
+        </div>
+
+        <div class="swipe-hint-bar" aria-hidden="true">
+          <span>→ Swipe right to Edit</span>
+          <span>•</span>
+          <span>← Swipe left to Delete</span>
         </div>
 
         <div id="searchFilterDrawer">
@@ -3573,15 +3663,31 @@
                   const meta = getCategoryMeta(tx.category);
                   const signAmt = formatCurrency(tx.amount, true, tx.type);
                   return `
-                    <div class="tx-row" data-txid="${escapeHtml(tx.id)}" role="button" tabindex="0">
-                      <div class="tx-icon">${meta.emoji}</div>
-                      <div class="tx-body">
-                        <div class="tx-title">${escapeHtml(tx.note)}</div>
-                        <div class="tx-meta"><span>${escapeHtml(tx.category)}</span><span class="pay-pill">${escapeHtml(tx.payment || 'UPI')}</span></div>
+                    <div class="tx-row" data-txid="${escapeHtml(tx.id)}">
+                      <div class="tx-swipe-underlay">
+                        <button type="button" class="tx-swipe-btn edit" data-action="edit" aria-label="Edit entry">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                          </svg>
+                          <span>Edit</span>
+                        </button>
+                        <button type="button" class="tx-swipe-btn delete" data-action="delete" aria-label="Delete entry">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+                          </svg>
+                          <span>Delete</span>
+                        </button>
                       </div>
-                      <div class="tx-right">
-                        <div class="tx-amount ${tx.type === 'income' ? 'income' : 'expense'}">${signAmt}</div>
-                        <svg class="ios-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                      <div class="tx-row-content" role="button" tabindex="0">
+                        <div class="tx-icon">${meta.emoji}</div>
+                        <div class="tx-body">
+                          <div class="tx-title">${escapeHtml(tx.note)}</div>
+                          <div class="tx-meta"><span>${escapeHtml(tx.category)}</span><span class="pay-pill">${escapeHtml(tx.payment || 'UPI')}</span></div>
+                        </div>
+                        <div class="tx-right">
+                          <div class="tx-amount ${tx.type === 'income' ? 'income' : 'expense'}">${signAmt}</div>
+                          <svg class="ios-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        </div>
                       </div>
                     </div>
                   `;
@@ -3592,8 +3698,212 @@
         });
 
         container.innerHTML = html;
+        attachTransactionSwipeHandlers(container);
+      }
+
+      function closeAllSwipedRows(exceptRow = null) {
+        document.querySelectorAll('.tx-row.open-right, .tx-row.open-left').forEach(r => {
+          if (r === exceptRow) return;
+          r.classList.remove('open-right', 'open-left', 'swiping');
+          const content = r.querySelector('.tx-row-content');
+          const underlay = r.querySelector('.tx-swipe-underlay');
+          if (content) content.style.transform = 'translateX(0px)';
+          if (underlay) underlay.style.background = 'transparent';
+        });
+      }
+
+      function commitSwipeDelete(row, txId) {
+        row.style.maxHeight = row.offsetHeight + 'px';
+        void row.offsetHeight;
+        row.classList.add('removing');
+        const content = row.querySelector('.tx-row-content');
+        if (content) content.style.transform = 'translateX(-100%)';
+        setTimeout(() => deleteTransaction(txId), 210);
+      }
+
+      function attachTransactionSwipeHandlers(container) {
+        const ACTION_WIDTH = 84;
+        const TRIGGER_EDIT_DX = 82;
+        const FULL_DELETE_DX = -148;
+
         container.querySelectorAll('.tx-row').forEach(row => {
-          row.addEventListener('click', () => openEditModal(row.getAttribute('data-txid')));
+          const txId = row.getAttribute('data-txid');
+          const content = row.querySelector('.tx-row-content');
+          const underlay = row.querySelector('.tx-swipe-underlay');
+          const editBtn = row.querySelector('.tx-swipe-btn.edit');
+          const deleteBtn = row.querySelector('.tx-swipe-btn.delete');
+
+          let startX = 0;
+          let startY = 0;
+          let baseOffset = 0;
+          let currentDx = 0;
+          let isTracking = false;
+          let isHorizontalSwipe = false;
+          let isVerticalScroll = false;
+          let suppressNextClick = false;
+
+          function resetRowPosition() {
+            row.classList.remove('swiping', 'open-right', 'open-left');
+            editBtn.classList.remove('armed');
+            deleteBtn.classList.remove('armed');
+            content.style.transform = 'translateX(0px)';
+            underlay.style.background = 'transparent';
+          }
+
+          function snapOpenRight() {
+            row.classList.remove('swiping', 'open-left');
+            row.classList.add('open-right');
+            editBtn.classList.remove('armed');
+            underlay.style.background = 'var(--accent)';
+            content.style.transform = `translateX(${ACTION_WIDTH}px)`;
+          }
+
+          function snapOpenLeft() {
+            row.classList.remove('swiping', 'open-right');
+            row.classList.add('open-left');
+            deleteBtn.classList.remove('armed');
+            underlay.style.background = 'var(--expense)';
+            content.style.transform = `translateX(${-ACTION_WIDTH}px)`;
+          }
+
+          function onStart(clientX, clientY) {
+            startX = clientX;
+            startY = clientY;
+            isTracking = true;
+            isHorizontalSwipe = false;
+            isVerticalScroll = false;
+
+            if (row.classList.contains('open-right')) baseOffset = ACTION_WIDTH;
+            else if (row.classList.contains('open-left')) baseOffset = -ACTION_WIDTH;
+            else baseOffset = 0;
+
+            currentDx = baseOffset;
+          }
+
+          function onMove(clientX, clientY, preventDefaultFn) {
+            if (!isTracking || isVerticalScroll) return;
+            const deltaX = clientX - startX;
+            const deltaY = clientY - startY;
+
+            if (!isHorizontalSwipe) {
+              if (Math.abs(deltaX) < 7 && Math.abs(deltaY) < 7) return;
+              if (Math.abs(deltaY) > Math.abs(deltaX) * 1.1) {
+                isVerticalScroll = true;
+                isTracking = false;
+                return;
+              }
+              isHorizontalSwipe = true;
+              suppressNextClick = true;
+              closeAllSwipedRows(row);
+              row.classList.add('swiping');
+            }
+
+            if (preventDefaultFn) preventDefaultFn();
+
+            let nextX = baseOffset + deltaX;
+            // Gentle rubber-band resistance beyond +/- 170px
+            if (nextX > 170) nextX = 170 + (nextX - 170) * 0.25;
+            if (nextX < -170) nextX = -170 + (nextX + 170) * 0.25;
+
+            currentDx = nextX;
+            content.style.transform = `translateX(${Math.round(nextX)}px)`;
+
+            if (nextX > 2) {
+              underlay.style.background = 'var(--accent)';
+              editBtn.classList.toggle('armed', nextX >= TRIGGER_EDIT_DX);
+              deleteBtn.classList.remove('armed');
+            } else if (nextX < -2) {
+              underlay.style.background = 'var(--expense)';
+              deleteBtn.classList.toggle('armed', nextX <= FULL_DELETE_DX);
+              editBtn.classList.remove('armed');
+            } else {
+              underlay.style.background = 'transparent';
+            }
+          }
+
+          function onEnd() {
+            if (!isTracking) return;
+            isTracking = false;
+            row.classList.remove('swiping');
+
+            if (!isHorizontalSwipe) return;
+
+            if (currentDx >= TRIGGER_EDIT_DX) {
+              // Full right swipe -> immediately open Edit popup
+              resetRowPosition();
+              openEditModal(txId);
+            } else if (currentDx >= 40) {
+              // Partial right swipe -> reveal Edit button
+              snapOpenRight();
+            } else if (currentDx <= FULL_DELETE_DX) {
+              // Full left swipe -> immediately delete with Undo toast
+              commitSwipeDelete(row, txId);
+            } else if (currentDx <= -40) {
+              // Partial left swipe -> reveal Delete button
+              snapOpenLeft();
+            } else {
+              resetRowPosition();
+            }
+          }
+
+          // Touch events (iOS Safari)
+          content.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            onStart(e.touches[0].clientX, e.touches[0].clientY);
+          }, { passive: true });
+
+          content.addEventListener('touchmove', (e) => {
+            if (e.touches.length !== 1) return;
+            onMove(e.touches[0].clientX, e.touches[0].clientY, () => {
+              if (e.cancelable) e.preventDefault();
+            });
+          }, { passive: false });
+
+          content.addEventListener('touchend', onEnd);
+          content.addEventListener('touchcancel', onEnd);
+
+          // Mouse drag support (Desktop / Simulator)
+          content.addEventListener('mousedown', (e) => {
+            if (e.button !== 0) return;
+            onStart(e.clientX, e.clientY);
+            const handleMouseMove = (ev) => onMove(ev.clientX, ev.clientY, () => ev.preventDefault());
+            const handleMouseUp = () => {
+              window.removeEventListener('mousemove', handleMouseMove);
+              window.removeEventListener('mouseup', handleMouseUp);
+              onEnd();
+            };
+            window.addEventListener('mousemove', handleMouseMove);
+            window.addEventListener('mouseup', handleMouseUp);
+          });
+
+          // Tap / Click handling
+          content.addEventListener('click', () => {
+            if (suppressNextClick) {
+              suppressNextClick = false;
+              return;
+            }
+            if (row.classList.contains('open-right') || row.classList.contains('open-left')) {
+              resetRowPosition();
+              return;
+            }
+            const anyOpen = document.querySelector('.tx-row.open-right, .tx-row.open-left');
+            if (anyOpen) {
+              closeAllSwipedRows();
+              return;
+            }
+            openEditModal(txId);
+          });
+
+          editBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            resetRowPosition();
+            openEditModal(txId);
+          });
+
+          deleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            commitSwipeDelete(row, txId);
+          });
         });
       }
 
