@@ -865,6 +865,51 @@
       cursor: pointer;
     }
 
+    .ai-sparkle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, rgba(15, 67, 153, 0.14), rgba(124, 58, 237, 0.16));
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .ai-multi-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(15, 67, 153, 0.12), rgba(124, 58, 237, 0.14));
+      border: 0.5px solid rgba(22, 89, 199, 0.28);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .ai-multi-banner.visible {
+      display: flex;
+    }
+
+    .ai-multi-save-btn {
+      border: none;
+      border-radius: var(--radius-pill);
+      background: var(--sapphire-mid);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .presets-header {
       display: flex;
       align-items: center;
@@ -2477,7 +2522,7 @@
                 type="text"
                 id="quickInput"
                 class="quick-input"
-                placeholder='Tap navbar mic or type "Coffee 120 UPI"'
+                placeholder='Speak or type e.g. "Coffee 120 UPI & auto 60"'
                 enterkeyhint="done"
                 autocomplete="off"
                 autocorrect="off"
@@ -2704,18 +2749,30 @@
           </div>
           <div class="settings-row">
             <div class="settings-row-left">
-              <span class="settings-icon-badge" style="background:#0C1017;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
+              <span class="settings-icon-badge" style="background:linear-gradient(135deg,#0F4399,#7C3AED);">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></svg>
               </span>
               <div class="settings-row-label">
-                <span class="settings-row-title">Appearance</span>
+                <span class="settings-row-title">AI Smart Voice (Gemini)</span>
+                <span class="settings-row-sub">Understands natural speech, audio &amp; multi-items</span>
               </div>
             </div>
-            <select id="settingTheme" class="settings-select" aria-label="Appearance">
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
-              <option value="system">System</option>
-            </select>
+            <label class="switch">
+              <input type="checkbox" id="settingAiVoice" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <span class="settings-icon-badge" style="background:#2563EB;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+              </span>
+              <div class="settings-row-label">
+                <span class="settings-row-title">Free Gemini Key (Optional)</span>
+                <span class="settings-row-sub">For standalone Home Screen use</span>
+              </div>
+            </div>
+            <input type="password" id="settingGeminiKey" class="settings-select" style="width: 126px;" placeholder="Auto / AIza…" autocomplete="off" aria-label="Optional Gemini API key" />
           </div>
           <div class="settings-row">
             <div class="settings-row-left">
@@ -2732,6 +2789,22 @@
               <option value="rounded">iOS Rounded</option>
               <option value="serif">Editorial Serif</option>
               <option value="mono">Crisp Mono</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-left">
+              <span class="settings-icon-badge" style="background:#0F4399;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </span>
+              <div class="settings-row-label">
+                <span class="settings-row-title">Appearance</span>
+                <span class="settings-row-sub">Light, dark, or system theme</span>
+              </div>
+            </div>
+            <select id="settingTheme" class="settings-select" aria-label="Theme">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">System</option>
             </select>
           </div>
         </div>
@@ -2850,6 +2923,11 @@
         <button type="button" class="ios-nav-text-btn" id="confirmCancelBtn">Cancel</button>
         <span class="ios-modal-nav-title" id="confirmCardTitle">Review Entry</span>
         <button type="button" class="ios-nav-text-btn primary" id="confirmNavSaveBtn">Save</button>
+      </div>
+
+      <div class="ai-multi-banner" id="aiMultiBanner">
+        <span id="aiMultiText">✨ AI detected 2 items</span>
+        <button type="button" class="ai-multi-save-btn" id="aiMultiSaveAllBtn">Save All</button>
       </div>
 
       <div class="segmented" role="group" aria-label="Transaction type">
@@ -3094,12 +3172,15 @@
           defaultPayment: 'UPI',
           monthlyBudget: 0,
           autoSaveVoice: false,
+          aiVoiceEnabled: true,
+          geminiApiKey: '',
           theme: 'light',
           fontStyle: 'modern'
         }
       };
 
       let draft = null;
+      let extraAiEntries = [];
       let activeTab = 'home';
       let activeDateFilter = 'all';
       let activeCatFilter = 'all';
@@ -3107,9 +3188,9 @@
       let insightsPeriod = 'month';
       let highlightedCategory = null;
       let editingId = null;
-      let pendingConfirmCallback = null;
       let lastUndo = null;
       let toastTimer = null;
+      let pendingConfirmCallback = null;
 
       function loadState() {
         try {
@@ -3124,6 +3205,511 @@
           }
         } catch (err) {
           console.warn('localStorage load failed:', err);
+        }
+      }
+
+      /* ============================================================
+         FREE GEMINI AI VOICE & NATURAL-LANGUAGE PARSER
+      ============================================================ */
+      async function callGeminiWithBackoff(payload) {
+        const apiKey = (state.settings.geminiApiKey || '').trim();
+        const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=' + encodeURIComponent(apiKey);
+        const delays = [1000, 2000, 4000];
+
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+              return await response.json();
+            }
+
+            if ((response.status === 429 || response.status >= 500) && attempt < delays.length) {
+              await new Promise(function (resolve) { setTimeout(resolve, delays[attempt]); });
+              continue;
+            }
+            return null;
+          } catch (err) {
+            if (attempt < delays.length) {
+              await new Promise(function (resolve) { setTimeout(resolve, delays[attempt]); });
+              continue;
+            }
+            return null;
+          }
+        }
+        return null;
+      }
+
+      async function parseWithGeminiAI(inputObj) {
+        if (!state.settings.aiVoiceEnabled) return null;
+
+        const validCatIds = CATEGORIES.map(function (c) { return c.id; });
+        const systemPrompt =
+          'You are an intelligent personal accountant parser for an iOS expense tracker. ' +
+          'Extract every expense or income transaction mentioned in the user speech or text. ' +
+          'Today is ' + todayISO() + ' and yesterday was ' + yesterdayISO() + '. ' +
+          'Default currency is ' + (state.settings.currency || 'INR') + ' and default payment mode is ' + (state.settings.defaultPayment || 'UPI') + '. ' +
+          'Understand Indian English, Hinglish/Tanglish words (chai, tiffin, auto, kirana, sabzi, gpay, phonepe, paytm, eb bill, bunk), and spoken numbers. ' +
+          'Each entry category MUST be one of: ' + validCatIds.join(', ') + '. ' +
+          'Each paymentMode MUST be one of: UPI, Cash, Card. ' +
+          'Each date MUST be YYYY-MM-DD.';
+
+        const userParts = [];
+        if (inputObj.audioBase64) {
+          userParts.push({
+            text: 'Transcribe this voice recording and extract all expense or income entries as structured JSON.'
+          });
+          userParts.push({
+            inlineData: {
+              mimeType: inputObj.audioMimeType || 'audio/mp4',
+              data: inputObj.audioBase64
+            }
+          });
+        } else {
+          userParts.push({
+            text: 'Parse this spoken/typed entry into structured JSON: "' + String(inputObj.text || '') + '"'
+          });
+        }
+
+        const payload = {
+          contents: [{ role: 'user', parts: userParts }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                transcript: { type: 'STRING' },
+                entries: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      type: { type: 'STRING', enum: ['expense', 'income'] },
+                      amount: { type: 'NUMBER' },
+                      note: { type: 'STRING' },
+                      category: { type: 'STRING', enum: validCatIds },
+                      paymentMode: { type: 'STRING', enum: ['UPI', 'Cash', 'Card'] },
+                      date: { type: 'STRING' }
+                    },
+                    required: ['type', 'amount', 'note', 'category', 'paymentMode', 'date']
+                  }
+                }
+              },
+              required: ['transcript', 'entries']
+            }
+          }
+        };
+
+        const result = await callGeminiWithBackoff(payload);
+        const rawJson = result &&
+          result.candidates &&
+          result.candidates[0] &&
+          result.candidates[0].content &&
+          result.candidates[0].content.parts &&
+          result.candidates[0].content.parts[0] &&
+          result.candidates[0].content.parts[0].text;
+
+        if (!rawJson) return null;
+
+        try {
+          const parsed = JSON.parse(rawJson);
+          if (!parsed || !Array.isArray(parsed.entries) || parsed.entries.length === 0) {
+            return null;
+          }
+          const sanitized = parsed.entries.map(function (item) {
+            const cleanCat = validCatIds.indexOf(item.category) !== -1
+              ? item.category
+              : (item.type === 'income' ? 'Income / Salary' : 'Other');
+            const cleanPay = ['UPI', 'Cash', 'Card'].indexOf(item.paymentMode) !== -1
+              ? item.paymentMode
+              : (state.settings.defaultPayment || 'UPI');
+            const cleanDate = /^\d{4}-\d{2}-\d{2}$/.test(String(item.date || ''))
+              ? item.date
+              : todayISO();
+            return {
+              type: item.type === 'income' ? 'income' : 'expense',
+              amount: Math.max(0, Number(item.amount) || 0),
+              note: String(item.note || '').trim() || cleanCat,
+              category: cleanCat,
+              paymentMode: cleanPay,
+              date: cleanDate
+            };
+          });
+
+          return {
+            transcript: String(parsed.transcript || inputObj.text || '').trim(),
+            entries: sanitized
+          };
+        } catch (err) {
+          return null;
+        }
+      }
+
+      /* ============================================================
+         VOICE INPUT ENGINE (iOS SAFARI, DIRECT AI AUDIO & PWA SAFE)
+      ============================================================ */
+      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let mediaRecorder = null;
+      let mediaStream = null;
+      let audioChunks = [];
+      let isListening = false;
+      let isRecordingAudio = false;
+      let silenceTimer = null;
+      let maxTimeoutTimer = null;
+      let latestTranscript = '';
+      let cancelledByUser = false;
+
+      const dockMicBtn = document.getElementById('dockMicBtn');
+      const stickyMicBtn = document.getElementById('stickyMicBtn');
+      const voiceStatusEl = document.getElementById('voiceStatus');
+      const voiceStatusText = document.getElementById('voiceStatusText');
+      const voiceWaveform = document.getElementById('voiceWaveform');
+      const voiceCancelBtn = document.getElementById('voiceCancelBtn');
+      const voiceStopBtn = document.getElementById('voiceStopBtn');
+      const quickInputEl = document.getElementById('quickInput');
+      const quickClearBtn = document.getElementById('quickClearBtn');
+      const liveParsePreviewEl = document.getElementById('liveParsePreview');
+
+      function setMicActiveUI(active) {
+        if (dockMicBtn) dockMicBtn.classList.toggle('listening', active);
+        if (stickyMicBtn) stickyMicBtn.classList.toggle('listening', active);
+      }
+
+      function hideVoiceBanner() {
+        if (voiceStatusEl) {
+          voiceStatusEl.classList.remove('visible', 'error');
+        }
+        if (voiceCancelBtn) voiceCancelBtn.style.display = 'none';
+        if (voiceStopBtn) voiceStopBtn.style.display = 'none';
+      }
+
+      function showVoiceThinkingBanner(msg) {
+        if (!voiceStatusEl) return;
+        voiceStatusEl.classList.remove('error');
+        voiceStatusEl.classList.add('visible');
+        if (voiceWaveform) voiceWaveform.style.display = 'flex';
+        if (voiceCancelBtn) voiceCancelBtn.style.display = 'none';
+        if (voiceStopBtn) voiceStopBtn.style.display = 'none';
+        voiceStatusText.textContent = msg || '✨ AI understanding your voice…';
+      }
+
+      function showVoiceFallbackBanner(reasonMsg) {
+        if (!voiceStatusEl) return;
+        voiceStatusEl.classList.add('visible', 'error');
+        if (voiceWaveform) voiceWaveform.style.display = 'none';
+        if (voiceCancelBtn) voiceCancelBtn.style.display = 'none';
+        if (voiceStopBtn) voiceStopBtn.style.display = 'none';
+        voiceStatusText.textContent = reasonMsg;
+
+        if (quickInputEl) {
+          quickInputEl.focus();
+        }
+      }
+
+      function stopMediaStream() {
+        if (mediaStream) {
+          try {
+            mediaStream.getTracks().forEach(function (t) { t.stop(); });
+          } catch (e) {}
+          mediaStream = null;
+        }
+      }
+
+      function cleanupRecognition() {
+        isListening = false;
+        isRecordingAudio = false;
+        setMicActiveUI(false);
+        if (silenceTimer) {
+          clearTimeout(silenceTimer);
+          silenceTimer = null;
+        }
+        if (maxTimeoutTimer) {
+          clearTimeout(maxTimeoutTimer);
+          maxTimeoutTimer = null;
+        }
+        if (recognition) {
+          try {
+            recognition.onresult = null;
+            recognition.onerror = null;
+            recognition.onend = null;
+            recognition.stop();
+          } catch (e) {}
+          recognition = null;
+        }
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          try {
+            mediaRecorder.onstop = null;
+            mediaRecorder.stop();
+          } catch (e) {}
+        }
+        mediaRecorder = null;
+        stopMediaStream();
+      }
+
+      async function handleParsedEntriesResult(entries, sourceTranscript, usedAi) {
+        if (!entries || entries.length === 0) return;
+
+        if (sourceTranscript) {
+          quickInputEl.value = sourceTranscript;
+          updateQuickClearVisibility();
+          updateLiveParsePreview();
+        }
+
+        const totalValid = entries.filter(function (e) { return e.amount > 0; });
+
+        if (state.settings.autoSaveVoice && totalValid.length > 0) {
+          let sum = 0;
+          totalValid.forEach(function (item) {
+            sum += item.amount;
+            addTransaction(item);
+          });
+          quickInputEl.value = '';
+          updateQuickClearVisibility();
+          updateLiveParsePreview();
+          const prefix = usedAi ? '✨ AI saved ' : 'Saved ';
+          if (totalValid.length > 1) {
+            showToast(prefix + totalValid.length + ' entries (' + formatMoney(sum) + ')');
+          } else {
+            showToast(prefix + formatMoney(totalValid[0].amount) + ' · ' + totalValid[0].note);
+          }
+        } else {
+          openConfirmCard(entries[0], entries.slice(1), usedAi);
+        }
+      }
+
+      async function finalizeVoiceInput(transcriptText) {
+        const clean = String(transcriptText || '').trim();
+        cleanupRecognition();
+
+        if (!clean || cancelledByUser) {
+          cancelledByUser = false;
+          hideVoiceBanner();
+          return;
+        }
+
+        if (state.settings.aiVoiceEnabled) {
+          showVoiceThinkingBanner('✨ AI parsing “' + clean + '”…');
+          const aiRes = await parseWithGeminiAI({ text: clean });
+          hideVoiceBanner();
+          if (aiRes && aiRes.entries && aiRes.entries.length > 0) {
+            await handleParsedEntriesResult(aiRes.entries, aiRes.transcript || clean, true);
+            return;
+          }
+        } else {
+          hideVoiceBanner();
+        }
+
+        const localParsed = parseQuickEntry(clean);
+        await handleParsedEntriesResult([localParsed], clean, false);
+      }
+
+      function stopAndSendAudioRecording() {
+        if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+          cleanupRecognition();
+          hideVoiceBanner();
+          return;
+        }
+        isListening = false;
+        setMicActiveUI(false);
+        if (maxTimeoutTimer) {
+          clearTimeout(maxTimeoutTimer);
+          maxTimeoutTimer = null;
+        }
+        try {
+          mediaRecorder.stop();
+        } catch (err) {
+          cleanupRecognition();
+          hideVoiceBanner();
+        }
+      }
+
+      async function startDirectAiAudioCapture() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined' || !state.settings.aiVoiceEnabled) {
+          showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your iPhone keyboard to dictate!');
+          return;
+        }
+
+        try {
+          cleanupRecognition();
+          cancelledByUser = false;
+          audioChunks = [];
+
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaStream = stream;
+          const rec = new MediaRecorder(stream);
+          mediaRecorder = rec;
+          isListening = true;
+          isRecordingAudio = true;
+
+          setMicActiveUI(true);
+          voiceStatusEl.classList.remove('error');
+          voiceStatusEl.classList.add('visible');
+          if (voiceWaveform) voiceWaveform.style.display = 'flex';
+          if (voiceCancelBtn) voiceCancelBtn.style.display = 'inline-block';
+          if (voiceStopBtn) voiceStopBtn.style.display = 'inline-block';
+          voiceStatusText.textContent = '✨ AI Listening… speak & tap Done ✓';
+
+          rec.ondataavailable = function (e) {
+            if (e.data && e.data.size > 0) {
+              audioChunks.push(e.data);
+            }
+          };
+
+          rec.onstop = function () {
+            const rawMime = (rec.mimeType || 'audio/mp4').split(';')[0].trim();
+            const blob = new Blob(audioChunks, { type: rawMime });
+            stopMediaStream();
+            mediaRecorder = null;
+            isRecordingAudio = false;
+
+            if (cancelledByUser || !blob.size) {
+              cancelledByUser = false;
+              hideVoiceBanner();
+              return;
+            }
+
+            showVoiceThinkingBanner('✨ AI transcribing your voice note…');
+            const reader = new FileReader();
+            reader.onloadend = async function () {
+              const dataUrl = String(reader.result || '');
+              const base64 = dataUrl.indexOf(',') !== -1 ? dataUrl.split(',')[1] : '';
+              if (!base64) {
+                hideVoiceBanner();
+                showVoiceFallbackBanner('Could not read audio — try iPhone Keyboard Dictation 🎤 below!');
+                return;
+              }
+              const aiRes = await parseWithGeminiAI({
+                audioBase64: base64,
+                audioMimeType: rawMime
+              });
+              hideVoiceBanner();
+              if (aiRes && aiRes.entries && aiRes.entries.length > 0) {
+                await handleParsedEntriesResult(aiRes.entries, aiRes.transcript, true);
+              } else {
+                showVoiceFallbackBanner('AI offline or key needed — tap box & use iPhone Keyboard Dictation 🎤!');
+              }
+            };
+            reader.readAsDataURL(blob);
+          };
+
+          rec.start();
+
+          maxTimeoutTimer = setTimeout(function () {
+            stopAndSendAudioRecording();
+          }, 12000);
+        } catch (err) {
+          cleanupRecognition();
+          showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your iPhone keyboard to dictate!');
+        }
+      }
+
+      function startListening() {
+        if (isListening) {
+          if (isRecordingAudio) {
+            stopAndSendAudioRecording();
+          } else {
+            finalizeVoiceInput(latestTranscript);
+          }
+          return;
+        }
+
+        if (activeTab !== 'home') {
+          switchTab('home');
+        }
+
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isStandalone = window.navigator.standalone === true ||
+          window.matchMedia('(display-mode: standalone)').matches;
+
+        if (!SpeechRecognitionAPI || (isIOS && isStandalone)) {
+          startDirectAiAudioCapture();
+          return;
+        }
+
+        try {
+          cleanupRecognition();
+          cancelledByUser = false;
+          latestTranscript = '';
+
+          const rec = new SpeechRecognitionAPI();
+          rec.lang = state.settings.locale || 'en-IN';
+          rec.continuous = false;
+          rec.interimResults = true;
+          rec.maxAlternatives = 1;
+          recognition = rec;
+
+          rec.onstart = function () {
+            isListening = true;
+            setMicActiveUI(true);
+            voiceStatusEl.classList.remove('error');
+            voiceStatusEl.classList.add('visible');
+            if (voiceWaveform) voiceWaveform.style.display = 'flex';
+            if (voiceCancelBtn) voiceCancelBtn.style.display = 'inline-block';
+            if (voiceStopBtn) voiceStopBtn.style.display = 'inline-block';
+            voiceStatusText.textContent = state.settings.aiVoiceEnabled
+              ? '✨ AI Listening… say e.g. "Coffee 120 UPI & auto 60"'
+              : 'Listening… say e.g. "Coffee 120 UPI"';
+
+            maxTimeoutTimer = setTimeout(function () {
+              finalizeVoiceInput(latestTranscript);
+            }, 12000);
+          };
+
+          rec.onresult = function (event) {
+            const segments = [];
+            for (let i = 0; i < event.results.length; i++) {
+              const part = (event.results[i][0] && event.results[i][0].transcript || '').trim();
+              if (part && segments[segments.length - 1] !== part) {
+                segments.push(part);
+              }
+            }
+            latestTranscript = segments.join(' ').trim();
+
+            if (latestTranscript) {
+              voiceStatusText.textContent = '“' + latestTranscript + '”';
+              quickInputEl.value = latestTranscript;
+              updateQuickClearVisibility();
+              updateLiveParsePreview();
+            }
+
+            if (silenceTimer) clearTimeout(silenceTimer);
+            silenceTimer = setTimeout(function () {
+              finalizeVoiceInput(latestTranscript);
+            }, 2100);
+          };
+
+          rec.onerror = function (event) {
+            const errCode = event && event.error ? event.error : 'unknown';
+            cleanupRecognition();
+            if (errCode === 'aborted' || cancelledByUser) {
+              hideVoiceBanner();
+              return;
+            }
+            if (errCode === 'no-speech') {
+              hideVoiceBanner();
+              showToast('No speech heard — try again');
+              return;
+            }
+            startDirectAiAudioCapture();
+          };
+
+          rec.onend = function () {
+            if (isListening) {
+              finalizeVoiceInput(latestTranscript);
+            }
+          };
+
+          rec.start();
+        } catch (err) {
+          cleanupRecognition();
+          startDirectAiAudioCapture();
         }
       }
 
@@ -3324,7 +3910,6 @@
         const activeEl = container.querySelector(activeSelector);
         if (!activeEl) return;
 
-        // Read geometry first before any DOM mutations to avoid layout thrashing
         const targetLeft = activeEl.offsetLeft;
         const targetWidth = activeEl.offsetWidth;
         if (!targetWidth) return;
@@ -3418,12 +4003,10 @@
       function normalizeSpokenNumbers(text) {
         let s = ' ' + text.toLowerCase() + ' ';
 
-        // Convert shorthand like "1.5k" or "2k" -> "1500" / "2000"
         s = s.replace(/\b(\d+(?:\.\d+)?)\s*k\b/gi, function (_, n) {
           return String(Math.round(parseFloat(n) * 1000));
         });
 
-        // Convert colloquial Indian English hundreds like "one fifty" -> 150, "two twenty" -> 220
         s = s.replace(/\b(one|two|three|four|five|six|seven|eight|nine)\s+(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:\s+(one|two|three|four|five|six|seven|eight|nine))?\b/gi, function (_, h, t, u) {
           const hundreds = (WORD_NUMS[h.toLowerCase()] || 0) * 100;
           const tens = WORD_NUMS[t.toLowerCase()] || 0;
@@ -3431,7 +4014,6 @@
           return String(hundreds + tens + units);
         });
 
-        // Convert multi-word numbers ("two hundred fifty", "five thousand", "fifty")
         const tokens = s.trim().split(/\s+/);
         const out = [];
         let acc = 0;
@@ -3474,13 +4056,11 @@
         const normalized = normalizeSpokenNumbers(raw);
         const lower = normalized.toLowerCase();
 
-        // 1. Detect transaction type
         let type = 'expense';
         if (/\b(received|salary|income|bonus|freelance|refund|cashback|credited|earned|payout|got|profit)\b/i.test(lower)) {
           type = 'income';
         }
 
-        // 2. Detect date
         let date = todayISO();
         if (/\b(yesterday|last night)\b/i.test(lower)) {
           date = yesterdayISO();
@@ -3490,7 +4070,6 @@
           date = d.toISOString().slice(0, 10);
         }
 
-        // 3. Detect payment mode
         let paymentMode = state.settings.defaultPayment || 'UPI';
         if (/\b(upi|gpay|google pay|phonepe|paytm|bhim|qr|scan)\b/i.test(lower)) {
           paymentMode = 'UPI';
@@ -3500,14 +4079,12 @@
           paymentMode = 'Card';
         }
 
-        // 4. Extract amount
         let amount = 0;
         const amtMatch = normalized.match(/(?:₹|\$|€|£|¥|rs\.?|inr|rupees?)?\s*(\d+(?:,\d{2,3})*(?:\.\d{1,2})?)/i);
         if (amtMatch) {
           amount = parseFloat(amtMatch[1].replace(/,/g, '')) || 0;
         }
 
-        // 5. Detect category via keywords
         let category = type === 'income' ? 'Income / Salary' : 'Other';
         if (type === 'expense') {
           for (let i = 0; i < CATEGORIES.length; i++) {
@@ -3525,7 +4102,6 @@
           }
         }
 
-        // 6. Build clean note
         let note = normalized
           .replace(/(?:₹|\$|€|£|¥|\brs\.?|\binr|\brupees?\b|\bbucks?\b)/gi, ' ')
           .replace(/\b\d+(?:,\d{2,3})*(?:\.\d{1,2})?\b/g, ' ')
@@ -3549,203 +4125,6 @@
         };
       }
 
-      /* ============================================================
-         VOICE INPUT ENGINE (iOS SAFARI & PWA SAFE — NAVBAR MIC ONLY)
-      ============================================================ */
-      const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
-      let recognition = null;
-      let isListening = false;
-      let silenceTimer = null;
-      let maxTimeoutTimer = null;
-      let latestTranscript = '';
-      let cancelledByUser = false;
-
-      const dockMicBtn = document.getElementById('dockMicBtn');
-      const stickyMicBtn = document.getElementById('stickyMicBtn');
-      const voiceStatusEl = document.getElementById('voiceStatus');
-      const voiceStatusText = document.getElementById('voiceStatusText');
-      const voiceWaveform = document.getElementById('voiceWaveform');
-      const voiceCancelBtn = document.getElementById('voiceCancelBtn');
-      const voiceStopBtn = document.getElementById('voiceStopBtn');
-      const quickInputEl = document.getElementById('quickInput');
-      const quickClearBtn = document.getElementById('quickClearBtn');
-      const liveParsePreviewEl = document.getElementById('liveParsePreview');
-
-      function setMicActiveUI(active) {
-        if (dockMicBtn) dockMicBtn.classList.toggle('listening', active);
-        if (stickyMicBtn) stickyMicBtn.classList.toggle('listening', active);
-      }
-
-      function hideVoiceBanner() {
-        if (voiceStatusEl) {
-          voiceStatusEl.classList.remove('visible', 'error');
-        }
-        if (voiceCancelBtn) voiceCancelBtn.style.display = 'none';
-        if (voiceStopBtn) voiceStopBtn.style.display = 'none';
-      }
-
-      function showVoiceFallbackBanner(reasonMsg) {
-        if (!voiceStatusEl) return;
-        voiceStatusEl.classList.add('visible', 'error');
-        if (voiceWaveform) voiceWaveform.style.display = 'none';
-        if (voiceCancelBtn) voiceCancelBtn.style.display = 'none';
-        if (voiceStopBtn) voiceStopBtn.style.display = 'none';
-        voiceStatusText.textContent = reasonMsg;
-
-        if (quickInputEl) {
-          quickInputEl.focus();
-        }
-      }
-
-      function cleanupRecognition() {
-        isListening = false;
-        setMicActiveUI(false);
-        if (silenceTimer) {
-          clearTimeout(silenceTimer);
-          silenceTimer = null;
-        }
-        if (maxTimeoutTimer) {
-          clearTimeout(maxTimeoutTimer);
-          maxTimeoutTimer = null;
-        }
-        if (recognition) {
-          try {
-            recognition.onresult = null;
-            recognition.onerror = null;
-            recognition.onend = null;
-            recognition.stop();
-          } catch (e) {}
-          recognition = null;
-        }
-      }
-
-      function finalizeVoiceInput(transcriptText) {
-        const clean = String(transcriptText || '').trim();
-        cleanupRecognition();
-        hideVoiceBanner();
-
-        if (!clean || cancelledByUser) {
-          cancelledByUser = false;
-          return;
-        }
-
-        quickInputEl.value = clean;
-        updateQuickClearVisibility();
-        updateLiveParsePreview();
-
-        const parsed = parseQuickEntry(clean);
-        if (state.settings.autoSaveVoice && parsed.amount > 0) {
-          addTransaction(parsed);
-          quickInputEl.value = '';
-          updateQuickClearVisibility();
-          updateLiveParsePreview();
-          showToast('Saved ' + formatMoney(parsed.amount) + ' · ' + parsed.note);
-        } else {
-          openConfirmCard(parsed);
-        }
-      }
-
-      function startListening() {
-        if (isListening) {
-          finalizeVoiceInput(latestTranscript);
-          return;
-        }
-
-        // Switch to Ledger tab so live transcript is always visible
-        if (activeTab !== 'home') {
-          switchTab('home');
-        }
-
-        // Detect iOS Home Screen Standalone PWA where Apple disables Web SpeechRecognition
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        const isStandalone = window.navigator.standalone === true ||
-          window.matchMedia('(display-mode: standalone)').matches;
-
-        if (!SpeechRecognitionAPI || (isIOS && isStandalone)) {
-          showVoiceFallbackBanner('Tap the text box below and press the 🎤 mic on your iPhone keyboard to dictate!');
-          return;
-        }
-
-        try {
-          cleanupRecognition();
-          cancelledByUser = false;
-          latestTranscript = '';
-
-          const rec = new SpeechRecognitionAPI();
-          rec.lang = state.settings.locale || 'en-IN';
-          rec.continuous = false;
-          rec.interimResults = true;
-          rec.maxAlternatives = 1;
-          recognition = rec;
-
-          rec.onstart = function () {
-            isListening = true;
-            setMicActiveUI(true);
-            voiceStatusEl.classList.remove('error');
-            voiceStatusEl.classList.add('visible');
-            if (voiceWaveform) voiceWaveform.style.display = 'flex';
-            if (voiceCancelBtn) voiceCancelBtn.style.display = 'inline-block';
-            if (voiceStopBtn) voiceStopBtn.style.display = 'inline-block';
-            voiceStatusText.textContent = 'Listening… say e.g. "Coffee 120 UPI"';
-
-            maxTimeoutTimer = setTimeout(function () {
-              finalizeVoiceInput(latestTranscript);
-            }, 12000);
-          };
-
-          rec.onresult = function (event) {
-            // Rebuild from index 0 to avoid iOS WebKit duplicate-word bug
-            const segments = [];
-            for (let i = 0; i < event.results.length; i++) {
-              const part = (event.results[i][0] && event.results[i][0].transcript || '').trim();
-              if (part && segments[segments.length - 1] !== part) {
-                segments.push(part);
-              }
-            }
-            latestTranscript = segments.join(' ').trim();
-
-            if (latestTranscript) {
-              voiceStatusText.textContent = '“' + latestTranscript + '”';
-              quickInputEl.value = latestTranscript;
-              updateQuickClearVisibility();
-              updateLiveParsePreview();
-            }
-
-            if (silenceTimer) clearTimeout(silenceTimer);
-            silenceTimer = setTimeout(function () {
-              finalizeVoiceInput(latestTranscript);
-            }, 2100);
-          };
-
-          rec.onerror = function (event) {
-            const errCode = event && event.error ? event.error : 'unknown';
-            cleanupRecognition();
-            if (errCode === 'aborted' || cancelledByUser) {
-              hideVoiceBanner();
-              return;
-            }
-            if (errCode === 'no-speech') {
-              hideVoiceBanner();
-              showToast('No speech heard — try again');
-              return;
-            }
-            showVoiceFallbackBanner('Browser mic unavailable (' + errCode + '). Use your iPhone Keyboard Dictation 🎤 below!');
-          };
-
-          rec.onend = function () {
-            if (isListening) {
-              finalizeVoiceInput(latestTranscript);
-            }
-          };
-
-          rec.start();
-        } catch (err) {
-          cleanupRecognition();
-          showVoiceFallbackBanner('Use your iPhone Keyboard Dictation 🎤 in the box below!');
-        }
-      }
-
       function updateQuickClearVisibility() {
         if (!quickClearBtn || !quickInputEl) return;
         quickClearBtn.style.display = quickInputEl.value.trim() ? 'inline-flex' : 'none';
@@ -3765,8 +4144,10 @@
         const amtColor = isInc ? 'var(--income)' : 'var(--expense)';
         const sign = isInc ? '+' : '-';
         const amtText = p.amount > 0 ? sign + formatMoney(p.amount) : 'Enter amount';
+        const aiTag = state.settings.aiVoiceEnabled ? '<span class="ai-sparkle-pill">✨ AI</span>' : '';
         liveParsePreviewEl.innerHTML =
           '<div class="live-parse-info">' +
+            aiTag +
             '<span class="type-tag ' + p.type + '">' + (isInc ? 'IN' : 'OUT') + '</span>' +
             '<span>' + catMeta.emoji + '</span>' +
             '<strong style="color:' + amtColor + ';">' + escapeHtml(amtText) + '</strong>' +
@@ -3797,7 +4178,7 @@
       /* ============================================================
          REVIEW ENTRY POPUP & TRANSACTION CRUD
       ============================================================ */
-      function handleParseTrigger() {
+      async function handleParseTrigger() {
         const val = quickInputEl.value.trim();
         if (!val) {
           openConfirmCard({
@@ -3810,11 +4191,22 @@
           });
           return;
         }
+
+        if (state.settings.aiVoiceEnabled) {
+          showVoiceThinkingBanner('✨ AI parsing entry…');
+          const aiRes = await parseWithGeminiAI({ text: val });
+          hideVoiceBanner();
+          if (aiRes && aiRes.entries && aiRes.entries.length > 0) {
+            openConfirmCard(aiRes.entries[0], aiRes.entries.slice(1), true);
+            return;
+          }
+        }
+
         const parsed = parseQuickEntry(val);
-        openConfirmCard(parsed);
+        openConfirmCard(parsed, [], false);
       }
 
-      function openConfirmCard(presetDraft) {
+      function openConfirmCard(presetDraft, additionalEntries, usedAi) {
         draft = Object.assign({
           type: 'expense',
           amount: 0,
@@ -3823,6 +4215,26 @@
           paymentMode: state.settings.defaultPayment || 'UPI',
           date: todayISO()
         }, presetDraft || {});
+
+        extraAiEntries = Array.isArray(additionalEntries) ? additionalEntries : [];
+
+        const titleEl = document.getElementById('confirmCardTitle');
+        if (titleEl) {
+          titleEl.textContent = usedAi ? '✨ AI Review Entry' : 'Review Entry';
+        }
+
+        const multiBanner = document.getElementById('aiMultiBanner');
+        const multiText = document.getElementById('aiMultiText');
+        if (multiBanner && multiText) {
+          if (extraAiEntries.length > 0) {
+            const allItems = [draft].concat(extraAiEntries);
+            const totalSum = allItems.reduce(function (s, it) { return s + (Number(it.amount) || 0); }, 0);
+            multiText.textContent = '✨ AI detected ' + allItems.length + ' items (' + formatMoney(totalSum) + ')';
+            multiBanner.classList.add('visible');
+          } else {
+            multiBanner.classList.remove('visible');
+          }
+        }
 
         document.getElementById('reviewCurrencyPrefix').textContent = getCurrencySymbol();
         document.getElementById('entryAmount').value = draft.amount > 0 ? String(draft.amount) : '';
@@ -3849,6 +4261,9 @@
       function closeConfirmCard() {
         closeModal('reviewModal');
         draft = null;
+        extraAiEntries = [];
+        const multiBanner = document.getElementById('aiMultiBanner');
+        if (multiBanner) multiBanner.classList.remove('visible');
       }
 
       function syncDraftTypeUI() {
@@ -4603,7 +5018,10 @@
         document.getElementById('settingDefaultPayment').value = state.settings.defaultPayment || 'UPI';
         document.getElementById('settingBudget').value = state.settings.monthlyBudget > 0 ? String(state.settings.monthlyBudget) : '';
         document.getElementById('settingAutoSave').checked = Boolean(state.settings.autoSaveVoice);
-        document.getElementById('settingTheme').value = state.settings.theme || 'light';
+        document.getElementById('settingAiVoice').checked = state.settings.aiVoiceEnabled !== false;
+        document.getElementById('settingGeminiKey').value = state.settings.geminiApiKey || '';
+        const themeSel = document.getElementById('settingTheme');
+        if (themeSel) themeSel.value = state.settings.theme || 'light';
         document.getElementById('settingFontStyle').value = state.settings.fontStyle || 'modern';
       }
 
@@ -4865,7 +5283,11 @@
       });
 
       voiceStopBtn.addEventListener('click', function () {
-        finalizeVoiceInput(latestTranscript);
+        if (isRecordingAudio) {
+          stopAndSendAudioRecording();
+        } else {
+          finalizeVoiceInput(latestTranscript);
+        }
       });
 
       liveParsePreviewEl.addEventListener('click', function () {
@@ -4922,6 +5344,34 @@
       document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmCard);
       document.getElementById('confirmNavSaveBtn').addEventListener('click', commitReviewModal);
       document.getElementById('saveEntryBtn').addEventListener('click', commitReviewModal);
+
+      document.getElementById('aiMultiSaveAllBtn').addEventListener('click', function () {
+        const rawAmt = document.getElementById('entryAmount').value.replace(/,/g, '').trim();
+        const firstAmt = parseFloat(rawAmt) || (draft ? draft.amount : 0);
+        const primaryItem = {
+          type: draft ? draft.type : 'expense',
+          amount: firstAmt,
+          note: document.getElementById('entryNote').value.trim() || (draft ? draft.note : 'Expense'),
+          category: draft ? draft.category : 'Other',
+          paymentMode: draft ? draft.paymentMode : (state.settings.defaultPayment || 'UPI'),
+          date: document.getElementById('entryDate').value || todayISO()
+        };
+        const batch = [primaryItem].concat(extraAiEntries).filter(function (it) { return Number(it.amount) > 0; });
+        if (batch.length === 0) {
+          showToast('Please enter a valid amount');
+          return;
+        }
+        let total = 0;
+        batch.forEach(function (item) {
+          total += Number(item.amount) || 0;
+          addTransaction(item);
+        });
+        quickInputEl.value = '';
+        updateQuickClearVisibility();
+        updateLiveParsePreview();
+        closeConfirmCard();
+        showToast('✨ Saved ' + batch.length + ' entries (' + formatMoney(total) + ')');
+      });
 
       document.getElementById('typeExpenseBtn').addEventListener('click', function () {
         if (!draft) return;
@@ -5118,11 +5568,27 @@
         saveState();
       });
 
-      document.getElementById('settingTheme').addEventListener('change', function () {
-        state.settings.theme = this.value;
+      document.getElementById('settingAiVoice').addEventListener('change', function () {
+        state.settings.aiVoiceEnabled = this.checked;
         saveState();
-        applyTheme();
+        updateLiveParsePreview();
+        showToast(this.checked ? '✨ AI Smart Voice enabled' : 'Local fast parser active');
       });
+
+      document.getElementById('settingGeminiKey').addEventListener('change', function () {
+        state.settings.geminiApiKey = this.value.trim();
+        saveState();
+        showToast(state.settings.geminiApiKey ? 'Custom Gemini key saved' : 'Using default runtime AI');
+      });
+
+      const settingThemeEl = document.getElementById('settingTheme');
+      if (settingThemeEl) {
+        settingThemeEl.addEventListener('change', function () {
+          state.settings.theme = this.value;
+          saveState();
+          applyTheme();
+        });
+      }
 
       document.getElementById('settingFontStyle').addEventListener('change', function () {
         state.settings.fontStyle = this.value;
