@@ -1089,6 +1089,7 @@
       pointer-events: none;
       z-index: 1;
       will-change: transform, width;
+      overflow: hidden;
       transition:
         transform 0.36s cubic-bezier(0.32, 1.18, 0.45, 1),
         width 0.36s cubic-bezier(0.32, 1.18, 0.45, 1),
@@ -1104,22 +1105,6 @@
       box-shadow:
         0 6px 16px rgba(0, 0, 0, 0.38),
         inset 0 1.5px 2px rgba(255, 255, 255, 0.28);
-    }
-
-    .liquid-glass-lens::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: rgba(255, 255, 255, 0.35);
-      opacity: 0;
-      transform: translateX(-60%);
-      transition: opacity 0.2s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .liquid-glass-lens.is-gliding::after {
-      opacity: 1;
-      transform: translateX(60%);
     }
 
     .liquid-glass-lens.lens-expense {
@@ -3434,7 +3419,6 @@
       let insightsPeriod = 'month';
       let highlightedCategory = null;
       let editingId = null;
-      let lastUndo = null;
       let toastTimer = null;
       let pendingConfirmCallback = null;
       let activeParseToken = 0;
@@ -4109,7 +4093,6 @@
         speechRecStarted = false;
         speechEndResolver = null;
 
-        // Dismiss any open on-screen keyboard so voice capture stays unobstructed
         if (document.activeElement && typeof document.activeElement.blur === 'function') {
           document.activeElement.blur();
         }
@@ -4893,86 +4876,37 @@
             lens.style.transition = prevTrans || '';
           });
         } else {
-          lens.classList.remove('is-gliding');
           lens.style.width = width + 'px';
           lens.style.transform = 'translate3d(' + left + 'px, 0, 0)';
-          requestAnimationFrame(function () {
-            lens.classList.add('is-gliding');
-          });
         }
 
         if (container.scrollWidth > container.clientWidth) {
-          const targetCenter = left + width / 2;
-          const scrollTarget = Math.max(0, targetCenter - container.clientWidth / 2);
-          container.scrollTo({ left: scrollTarget, behavior: instant ? 'auto' : 'smooth' });
+          const desiredScroll = left - (container.clientWidth - width) / 2;
+          container.scrollTo({ left: Math.max(0, desiredScroll), behavior: instant ? 'auto' : 'smooth' });
         }
       }
 
       function syncAllLiquidGlassLenses(instant) {
-        const tabBar = document.querySelector('.tab-bar');
-        const activeTabBtn = tabBar ? tabBar.querySelector('.tab-btn.active') : null;
-        if (tabBar && activeTabBtn) moveLiquidGlassLens(tabBar, activeTabBtn, 'lens-dock', instant);
+        const dockBar = document.querySelector('.tab-bar');
+        const activeTabBtn = dockBar ? dockBar.querySelector('.tab-btn.active') : null;
+        if (dockBar && activeTabBtn) moveLiquidGlassLens(dockBar, activeTabBtn, 'lens-dock', instant);
 
-        const filterBar = document.getElementById('filterPills');
-        const activeFilterBtn = filterBar ? filterBar.querySelector('.seg-btn.active') : null;
-        if (filterBar && activeFilterBtn) moveLiquidGlassLens(filterBar, activeFilterBtn, '', instant);
+        const filterGroup = document.getElementById('filterPills');
+        const activeFilterBtn = filterGroup ? filterGroup.querySelector('.seg-btn.active') : null;
+        if (filterGroup && activeFilterBtn) moveLiquidGlassLens(filterGroup, activeFilterBtn, '', instant);
 
-        const catBar = document.getElementById('categoryFilterPills');
-        const activeCatChip = catBar ? catBar.querySelector('.chip.active') : null;
-        if (catBar && activeCatChip) moveLiquidGlassLens(catBar, activeCatChip, 'lens-chip', instant);
+        const catFilterWrap = document.getElementById('categoryFilterPills');
+        const activeCatBtn = catFilterWrap ? catFilterWrap.querySelector('.chip.active') : null;
+        if (catFilterWrap && activeCatBtn) moveLiquidGlassLens(catFilterWrap, activeCatBtn, 'lens-chip', instant);
 
-        const insGroup = document.getElementById('insightsPeriodGroup');
-        const activeInsBtn = insGroup ? insGroup.querySelector('.seg-btn.active') : null;
-        if (insGroup && activeInsBtn) moveLiquidGlassLens(insGroup, activeInsBtn, 'lens-insights', instant);
+        const insightsGroup = document.getElementById('insightsPeriodGroup');
+        const activePeriodBtn = insightsGroup ? insightsGroup.querySelector('.seg-btn.active') : null;
+        if (insightsGroup && activePeriodBtn) moveLiquidGlassLens(insightsGroup, activePeriodBtn, 'lens-insights', instant);
       }
 
       /* ============================================================
-         LEDGER VIEW RENDERING & SWIPE GESTURES
+         HOME / LEDGER VIEW RENDERING & SWIPE HANDLERS
       ============================================================ */
-      function renderHeroSummary() {
-        const now = new Date();
-        const ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-        const today = todayISO();
-
-        let monthIncome = 0;
-        let monthExpense = 0;
-        let todayExpense = 0;
-
-        state.transactions.forEach(function (tx) {
-          if (String(tx.date || '').startsWith(ym)) {
-            if (tx.type === 'income') monthIncome += tx.amount;
-            else monthExpense += tx.amount;
-          }
-          if (tx.date === today && tx.type === 'expense') {
-            todayExpense += tx.amount;
-          }
-        });
-
-        const net = monthIncome - monthExpense;
-        document.getElementById('monthNetBalance').innerHTML = formatMoneySplit(net);
-        document.getElementById('monthIncomeTotal').textContent = formatMoney(monthIncome);
-        document.getElementById('monthExpenseTotal').textContent = formatMoney(monthExpense);
-        document.getElementById('todayTotal').textContent = formatMoney(todayExpense);
-
-        const budget = Number(state.settings.monthlyBudget) || 0;
-        const badgeEl = document.getElementById('budgetBadgeText');
-        const barWrap = document.getElementById('budgetBarWrap');
-        if (budget > 0) {
-          const pct = Math.min(100, Math.round((monthExpense / budget) * 100));
-          const remain = Math.max(0, budget - monthExpense);
-          badgeEl.textContent = 'BUDGET ' + formatMoney(budget);
-          barWrap.style.display = 'block';
-          document.getElementById('budgetUsedLabel').textContent = pct + '% used';
-          document.getElementById('budgetRemainLabel').textContent = formatMoney(remain) + ' left';
-          const fill = document.getElementById('budgetProgressFill');
-          fill.style.width = pct + '%';
-          fill.style.background = pct >= 90 ? '#FDA4AF' : '#FFFFFF';
-        } else {
-          badgeEl.textContent = 'NO BUDGET SET';
-          barWrap.style.display = 'none';
-        }
-      }
-
       function renderQuickPresets() {
         const wrap = document.getElementById('quickPresets');
         if (!wrap) return;
@@ -4985,13 +4919,13 @@
 
         wrap.querySelectorAll('.chip').forEach(function (btn) {
           btn.addEventListener('click', function () {
-            const p = DEFAULT_PRESETS[Number(btn.dataset.preset)];
-            if (!p) return;
+            const item = DEFAULT_PRESETS[Number(btn.dataset.preset)];
+            if (!item) return;
             openConfirmCard({
-              type: p.type,
-              amount: p.amount,
-              note: p.note,
-              category: p.category,
+              type: item.type,
+              amount: item.amount,
+              note: item.note,
+              category: item.category,
               paymentMode: state.settings.defaultPayment || 'UPI',
               date: todayISO()
             }, []);
@@ -4999,58 +4933,115 @@
         });
       }
 
-      function renderFilterPills() {
-        const filters = [
-          { id: 'all', label: 'All' },
-          { id: 'today', label: 'Today' },
-          { id: '7d', label: '7 Days' },
-          { id: 'month', label: 'Month' }
-        ];
-        const filterBar = document.getElementById('filterPills');
-        if (filterBar) {
-          filterBar.innerHTML = filters.map(function (f) {
-            return '<button type="button" class="seg-btn' + (activeDateFilter === f.id ? ' active' : '') + '" data-filter="' + f.id + '">' + f.label + '</button>';
+      function renderFilterControls() {
+        const filterPills = document.getElementById('filterPills');
+        if (filterPills) {
+          const dateOpts = [
+            { id: 'all', label: 'All' },
+            { id: 'today', label: 'Today' },
+            { id: '7d', label: '7 Days' },
+            { id: 'month', label: 'Month' }
+          ];
+          filterPills.innerHTML = dateOpts.map(function (opt) {
+            return '<button type="button" class="seg-btn' + (activeDateFilter === opt.id ? ' active' : '') + '" data-dfilter="' + opt.id + '">' + opt.label + '</button>';
           }).join('');
 
-          filterBar.querySelectorAll('.seg-btn').forEach(function (btn) {
+          filterPills.querySelectorAll('.seg-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
-              activeDateFilter = btn.dataset.filter;
-              filterBar.querySelectorAll('.seg-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
-              moveLiquidGlassLens(filterBar, btn);
-              renderTransactionsList();
+              activeDateFilter = btn.dataset.dfilter;
+              filterPills.querySelectorAll('.seg-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+              moveLiquidGlassLens(filterPills, btn);
+              renderTransactions();
             });
           });
         }
 
-        const catBar = document.getElementById('categoryFilterPills');
-        if (catBar) {
-          const allChip = '<button type="button" class="chip' + (activeCatFilter === 'all' ? ' active' : '') + '" data-catfilter="all">All Categories</button>';
+        const catWrap = document.getElementById('categoryFilterPills');
+        if (catWrap) {
+          const allChip = '<button type="button" class="chip' + (activeCatFilter === 'all' ? ' active' : '') + '" data-cfilter="all">All Categories</button>';
           const catChips = CATEGORIES.map(function (c) {
-            return '<button type="button" class="chip' + (activeCatFilter === c.id ? ' active' : '') + '" data-catfilter="' + escapeHtml(c.id) + '">' + c.emoji + ' ' + escapeHtml(c.id) + '</button>';
+            return '<button type="button" class="chip' + (activeCatFilter === c.id ? ' active' : '') + '" data-cfilter="' + escapeHtml(c.id) + '">' + c.emoji + ' ' + escapeHtml(c.id) + '</button>';
           }).join('');
-          catBar.innerHTML = allChip + catChips;
+          catWrap.innerHTML = allChip + catChips;
 
-          catBar.querySelectorAll('.chip').forEach(function (btn) {
+          catWrap.querySelectorAll('.chip').forEach(function (btn) {
             btn.addEventListener('click', function () {
-              activeCatFilter = btn.dataset.catfilter;
-              catBar.querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('active', b === btn); });
-              moveLiquidGlassLens(catBar, btn, 'lens-chip');
-              renderTransactionsList();
+              activeCatFilter = btn.dataset.cfilter;
+              catWrap.querySelectorAll('.chip').forEach(function (b) { b.classList.toggle('active', b === btn); });
+              moveLiquidGlassLens(catWrap, btn, 'lens-chip');
+              renderTransactions();
             });
           });
+        }
+
+        requestAnimationFrame(function () {
+          syncAllLiquidGlassLenses(true);
+        });
+      }
+
+      function renderHeroSummary() {
+        const today = todayISO();
+        const monthPrefix = today.slice(0, 7);
+        let monthIncome = 0;
+        let monthExpense = 0;
+        let todayExpense = 0;
+
+        state.transactions.forEach(function (tx) {
+          const amt = Number(tx.amount) || 0;
+          if (tx.date && tx.date.indexOf(monthPrefix) === 0) {
+            if (tx.type === 'income') monthIncome += amt;
+            else monthExpense += amt;
+          }
+          if (tx.date === today && tx.type === 'expense') {
+            todayExpense += amt;
+          }
+        });
+
+        const net = monthIncome - monthExpense;
+        const netEl = document.getElementById('monthNetBalance');
+        const incEl = document.getElementById('monthIncomeTotal');
+        const expEl = document.getElementById('monthExpenseTotal');
+        const todayEl = document.getElementById('todayTotal');
+
+        if (netEl) netEl.innerHTML = formatMoneySplit(net);
+        if (incEl) incEl.textContent = formatMoney(monthIncome);
+        if (expEl) expEl.textContent = formatMoney(monthExpense);
+        if (todayEl) todayEl.textContent = formatMoney(todayExpense);
+
+        const budget = Number(state.settings.monthlyBudget) || 0;
+        const badgeEl = document.getElementById('budgetBadgeText');
+        const barWrap = document.getElementById('budgetBarWrap');
+        const usedLabel = document.getElementById('budgetUsedLabel');
+        const remainLabel = document.getElementById('budgetRemainLabel');
+        const fillEl = document.getElementById('budgetProgressFill');
+
+        if (budget > 0) {
+          const pct = Math.min(100, Math.round((monthExpense / budget) * 100));
+          const remain = budget - monthExpense;
+          if (badgeEl) badgeEl.textContent = 'BUDGET: ' + formatMoney(budget);
+          if (barWrap) barWrap.style.display = 'block';
+          if (usedLabel) usedLabel.textContent = pct + '% used';
+          if (remainLabel) remainLabel.textContent = remain >= 0 ? (formatMoney(remain) + ' left') : (formatMoney(Math.abs(remain)) + ' over');
+          if (fillEl) {
+            fillEl.style.width = pct + '%';
+            fillEl.style.background = pct >= 95 ? '#FDA4AF' : (pct >= 75 ? '#FDE68A' : '#FFFFFF');
+          }
+        } else {
+          if (badgeEl) badgeEl.textContent = 'NO BUDGET SET';
+          if (barWrap) barWrap.style.display = 'none';
         }
       }
 
       function getFilteredTransactions() {
         const today = todayISO();
-        const weekAgo = offsetDateISO(-6);
-        const ym = today.slice(0, 7);
-        const q = searchQuery.toLowerCase().trim();
+        const sevenDaysAgo = offsetDateISO(-6);
+        const monthPrefix = today.slice(0, 7);
+        const q = searchQuery.trim().toLowerCase();
 
         return state.transactions.filter(function (tx) {
           if (activeDateFilter === 'today' && tx.date !== today) return false;
-          if (activeDateFilter === '7d' && tx.date < weekAgo) return false;
-          if (activeDateFilter === 'month' && !String(tx.date || '').startsWith(ym)) return false;
+          if (activeDateFilter === '7d' && tx.date < sevenDaysAgo) return false;
+          if (activeDateFilter === 'month' && (!tx.date || tx.date.indexOf(monthPrefix) !== 0)) return false;
           if (activeCatFilter !== 'all' && tx.category !== activeCatFilter) return false;
           if (q) {
             const hay = (tx.note + ' ' + tx.category + ' ' + tx.paymentMode + ' ' + tx.amount).toLowerCase();
@@ -5063,103 +5054,134 @@
         });
       }
 
-      function attachRowSwipeHandlers(rowEl, txId) {
-        const content = rowEl.querySelector('.tx-row-content');
-        const editBtn = rowEl.querySelector('.tx-swipe-btn.edit');
-        const delBtn = rowEl.querySelector('.tx-swipe-btn.delete');
-        if (!content) return;
+      function attachRowSwipeHandlers(container) {
+        if (!container) return;
+        let openRow = null;
 
-        let startX = 0;
-        let startY = 0;
-        let currentX = 0;
-        let tracking = false;
-        let horizontal = false;
+        function closeOpenRow() {
+          if (!openRow) return;
+          openRow.classList.remove('open-left', 'open-right');
+          const c = openRow.querySelector('.tx-row-content');
+          if (c) c.style.transform = '';
+          openRow = null;
+        }
 
-        content.addEventListener('touchstart', function (e) {
-          if (e.touches.length !== 1) return;
-          startX = e.touches[0].clientX;
-          startY = e.touches[0].clientY;
-          currentX = 0;
-          tracking = true;
-          horizontal = false;
-        }, { passive: true });
+        container.querySelectorAll('.tx-row').forEach(function (row) {
+          const content = row.querySelector('.tx-row-content');
+          const editBtn = row.querySelector('.tx-swipe-btn.edit');
+          const delBtn = row.querySelector('.tx-swipe-btn.delete');
+          const txId = row.dataset.id;
 
-        content.addEventListener('touchmove', function (e) {
-          if (!tracking || e.touches.length !== 1) return;
-          const dx = e.touches[0].clientX - startX;
-          const dy = e.touches[0].clientY - startY;
-          if (!horizontal) {
-            if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-              horizontal = true;
-              rowEl.classList.add('swiping');
-            } else if (Math.abs(dy) > 10) {
-              tracking = false;
-              return;
+          let startX = 0;
+          let startY = 0;
+          let currentX = 0;
+          let isSwiping = false;
+          let isScrolling = false;
+
+          content.addEventListener('touchstart', function (ev) {
+            if (ev.touches.length !== 1) return;
+            if (openRow && openRow !== row) closeOpenRow();
+            startX = ev.touches[0].clientX;
+            startY = ev.touches[0].clientY;
+            currentX = 0;
+            isSwiping = false;
+            isScrolling = false;
+          }, { passive: true });
+
+          content.addEventListener('touchmove', function (ev) {
+            if (isScrolling || ev.touches.length !== 1) return;
+            const dx = ev.touches[0].clientX - startX;
+            const dy = ev.touches[0].clientY - startY;
+            if (!isSwiping) {
+              if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
+                isScrolling = true;
+                return;
+              }
+              if (Math.abs(dx) > 10) {
+                isSwiping = true;
+                row.classList.add('swiping');
+              }
+            }
+            if (isSwiping) {
+              currentX = Math.max(-110, Math.min(110, dx));
+              content.style.transform = 'translate3d(' + currentX + 'px, 0, 0)';
+              if (editBtn) editBtn.classList.toggle('armed', currentX > 68);
+              if (delBtn) delBtn.classList.toggle('armed', currentX < -68);
+            }
+          }, { passive: true });
+
+          content.addEventListener('touchend', function () {
+            row.classList.remove('swiping');
+            if (editBtn) editBtn.classList.remove('armed');
+            if (delBtn) delBtn.classList.remove('armed');
+            if (!isSwiping) return;
+
+            if (currentX > 64) {
+              content.style.transform = 'translate3d(84px, 0, 0)';
+              row.classList.add('open-right');
+              row.classList.remove('open-left');
+              openRow = row;
+            } else if (currentX < -64) {
+              content.style.transform = 'translate3d(-84px, 0, 0)';
+              row.classList.add('open-left');
+              row.classList.remove('open-right');
+              openRow = row;
             } else {
+              content.style.transform = '';
+              row.classList.remove('open-left', 'open-right');
+              if (openRow === row) openRow = null;
+            }
+          });
+
+          content.addEventListener('click', function () {
+            if (row.classList.contains('open-left') || row.classList.contains('open-right')) {
+              closeOpenRow();
               return;
             }
-          }
-          currentX = Math.max(-110, Math.min(110, dx));
-          content.style.transform = 'translate3d(' + currentX + 'px, 0, 0)';
-          if (editBtn) editBtn.classList.toggle('armed', currentX > 65);
-          if (delBtn) delBtn.classList.toggle('armed', currentX < -65);
-        }, { passive: true });
+            openEditModal(txId);
+          });
 
-        content.addEventListener('touchend', function () {
-          if (!tracking) return;
-          tracking = false;
-          rowEl.classList.remove('swiping');
-          if (editBtn) editBtn.classList.remove('armed');
-          if (delBtn) delBtn.classList.remove('armed');
-
-          if (horizontal) {
-            content.style.transform = 'translate3d(0, 0, 0)';
-            if (currentX > 65) {
+          if (editBtn) {
+            editBtn.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              closeOpenRow();
               openEditModal(txId);
-            } else if (currentX < -65) {
-              rowEl.classList.add('removing');
-              setTimeout(function () { deleteTransactionById(txId); }, 180);
-            }
+            });
+          }
+
+          if (delBtn) {
+            delBtn.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              deleteTransactionById(txId);
+            });
           }
         });
-
-        content.addEventListener('click', function () {
-          if (!horizontal) {
-            openEditModal(txId);
-          }
-        });
-
-        if (editBtn) {
-          editBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            openEditModal(txId);
-          });
-        }
-        if (delBtn) {
-          delBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            deleteTransactionById(txId);
-          });
-        }
       }
 
-      function renderTransactionsList() {
+      function renderTransactions() {
         const container = document.getElementById('txContainer');
         if (!container) return;
         const list = getFilteredTransactions();
 
         if (list.length === 0) {
+          const isFiltered = searchQuery || activeDateFilter !== 'all' || activeCatFilter !== 'all';
           container.innerHTML =
             '<div class="empty-state">' +
-              '<div class="empty-emoji">\uD83E\uDDFE</div>' +
-              '<h3 class="empty-title">No transactions yet</h3>' +
-              '<p class="empty-desc">Press &amp; hold the mic button to speak an expense, or tap + Income / - Expense above.</p>' +
-              '<button type="button" class="btn btn-primary" id="emptyAddBtn" style="max-width:200px;margin:0 auto;">+ Add First Entry</button>' +
+              '<div class="empty-emoji">' + (isFiltered ? '\uD83D\uDD0D' : '\uD83E\uDDFE') + '</div>' +
+              '<h3 class="empty-title">' + (isFiltered ? 'No matching transactions' : 'No transactions yet') + '</h3>' +
+              '<p class="empty-desc">' + (isFiltered ? 'Try clearing your search or filter pills.' : 'Hold the microphone button below to speak an expense, or tap + Income / - Expense.') + '</p>' +
+              (isFiltered ? '<button type="button" class="btn btn-secondary" id="resetFiltersEmptyBtn" style="max-width:200px;margin:0 auto;">Reset Filters</button>' : '') +
             '</div>';
-          const emptyBtn = document.getElementById('emptyAddBtn');
-          if (emptyBtn) {
-            emptyBtn.addEventListener('click', function () {
-              openConfirmCard({ type: 'expense', amount: '', note: '', category: 'Food & Drink', paymentMode: state.settings.defaultPayment || 'UPI', date: todayISO() }, []);
+          const resetBtn = document.getElementById('resetFiltersEmptyBtn');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+              searchQuery = '';
+              activeDateFilter = 'all';
+              activeCatFilter = 'all';
+              const sIn = document.getElementById('searchInput');
+              if (sIn) sIn.value = '';
+              renderFilterControls();
+              renderTransactions();
             });
           }
           return;
@@ -5168,98 +5190,107 @@
         const groups = {};
         const groupOrder = [];
         list.forEach(function (tx) {
-          if (!groups[tx.date]) {
-            groups[tx.date] = [];
-            groupOrder.push(tx.date);
+          const key = tx.date || todayISO();
+          if (!groups[key]) {
+            groups[key] = [];
+            groupOrder.push(key);
           }
-          groups[tx.date].push(tx);
+          groups[key].push(tx);
         });
 
         container.innerHTML = groupOrder.map(function (dateKey) {
           const items = groups[dateKey];
           let dayNet = 0;
           items.forEach(function (t) {
-            dayNet += t.type === 'income' ? t.amount : -t.amount;
+            dayNet += t.type === 'income' ? Number(t.amount) : -Number(t.amount);
           });
-          const netColor = dayNet >= 0 ? 'var(--income)' : 'var(--expense)';
-          const netPrefix = dayNet > 0 ? '+' : (dayNet < 0 ? '-' : '');
-
+          const dayNetSign = dayNet > 0 ? '+' : (dayNet < 0 ? '-' : '');
           const rowsHtml = items.map(function (tx) {
             const meta = getCategoryMeta(tx.category);
             const isInc = tx.type === 'income';
             const sign = isInc ? '+' : '-';
             const timeStr = formatTimeLabel(tx.createdAt);
-            return '<div class="tx-row" data-id="' + escapeHtml(tx.id) + '">' +
-              '<div class="tx-swipe-underlay">' +
-                '<button type="button" class="tx-swipe-btn edit" aria-label="Edit">\u270F\uFE0F<span>Edit</span></button>' +
-                '<button type="button" class="tx-swipe-btn delete" aria-label="Delete">\uD83D\uDDD1\uFE0F<span>Delete</span></button>' +
-              '</div>' +
-              '<div class="tx-row-content ' + (isInc ? 'income' : 'expense') + '">' +
-                '<div class="tx-icon" style="background:' + meta.bg + ';">' + meta.emoji + '</div>' +
-                '<div class="tx-body">' +
-                  '<div class="tx-title">' + escapeHtml(tx.note) + '</div>' +
-                  '<div class="tx-meta">' +
-                    '<span class="type-tag ' + (isInc ? 'income' : 'expense') + '">' + (isInc ? 'Income' : 'Expense') + '</span>' +
-                    '<span>' + escapeHtml(tx.category) + '</span>' +
-                    '<span class="pay-pill">' + escapeHtml(tx.paymentMode) + '</span>' +
-                    (timeStr ? '<span>' + escapeHtml(timeStr) + '</span>' : '') +
+            return (
+              '<div class="tx-row" data-id="' + escapeHtml(tx.id) + '">' +
+                '<div class="tx-swipe-underlay">' +
+                  '<button type="button" class="tx-swipe-btn edit" aria-label="Edit">Edit</button>' +
+                  '<button type="button" class="tx-swipe-btn delete" aria-label="Delete">Delete</button>' +
+                '</div>' +
+                '<div class="tx-row-content ' + (isInc ? 'income' : 'expense') + '">' +
+                  '<div class="tx-icon">' + meta.emoji + '</div>' +
+                  '<div class="tx-body">' +
+                    '<div class="tx-title">' + escapeHtml(tx.note) + '</div>' +
+                    '<div class="tx-meta">' +
+                      '<span>' + escapeHtml(tx.category) + '</span>' +
+                      '<span class="pay-pill">' + escapeHtml(tx.paymentMode || 'UPI') + '</span>' +
+                      (timeStr ? '<span>' + escapeHtml(timeStr) + '</span>' : '') +
+                    '</div>' +
+                  '</div>' +
+                  '<div class="tx-right">' +
+                    '<span class="tx-amount ' + (isInc ? 'income' : 'expense') + '">' + sign + formatMoney(tx.amount) + '</span>' +
+                    '<svg class="ios-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>' +
                   '</div>' +
                 '</div>' +
-                '<div class="tx-right">' +
-                  '<span class="tx-amount ' + (isInc ? 'income' : 'expense') + '">' + sign + formatMoney(tx.amount) + '</span>' +
-                  '<svg class="ios-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>' +
-                '</div>' +
-              '</div>' +
-            '</div>';
+              '</div>'
+            );
           }).join('');
 
-          return '<div class="tx-group">' +
-            '<div class="tx-group-header">' +
-              '<span>' + escapeHtml(formatDateLabel(dateKey)) + '</span>' +
-              '<span class="tabular" style="color:' + netColor + ';">' + netPrefix + formatMoney(Math.abs(dayNet)) + '</span>' +
-            '</div>' +
-            '<div class="tx-list">' + rowsHtml + '</div>' +
-          '</div>';
+          return (
+            '<div class="tx-group">' +
+              '<div class="tx-group-header">' +
+                '<span>' + escapeHtml(formatDateLabel(dateKey)) + '</span>' +
+                '<span class="tabular">' + dayNetSign + formatMoney(Math.abs(dayNet)) + '</span>' +
+              '</div>' +
+              '<div class="tx-list">' + rowsHtml + '</div>' +
+            '</div>'
+          );
         }).join('');
 
-        container.querySelectorAll('.tx-row').forEach(function (rowEl) {
-          attachRowSwipeHandlers(rowEl, rowEl.dataset.id);
-        });
+        attachRowSwipeHandlers(container);
       }
 
       /* ============================================================
-         INSIGHTS VIEW — LIQUID GLASS RING & CASHFLOW ANALYTICS
+         INSIGHTS VIEW — LIQUID GLASS RING & ANALYTICS
       ============================================================ */
-      function getInsightsTransactions() {
+      function renderInsights() {
         const today = todayISO();
-        const weekAgo = offsetDateISO(-6);
-        const ym = today.slice(0, 7);
-        return state.transactions.filter(function (tx) {
-          if (insightsPeriod === '7d') return tx.date >= weekAgo;
-          if (insightsPeriod === 'month') return String(tx.date || '').startsWith(ym);
+        const sevenDaysAgo = offsetDateISO(-6);
+        const monthPrefix = today.slice(0, 7);
+
+        const periodTxs = state.transactions.filter(function (tx) {
+          if (insightsPeriod === '7d') return tx.date >= sevenDaysAgo;
+          if (insightsPeriod === 'month') return tx.date && tx.date.indexOf(monthPrefix) === 0;
           return true;
         });
-      }
 
-      function renderInsightsView() {
-        const periodTxs = getInsightsTransactions();
-        const allExpenses = periodTxs.filter(function (t) { return t.type === 'expense'; });
-        const allIncomes = periodTxs.filter(function (t) { return t.type === 'income'; });
-
-        const totalIncome = allIncomes.reduce(function (s, t) { return s + t.amount; }, 0);
-        const totalExpenseAll = allExpenses.reduce(function (s, t) { return s + t.amount; }, 0);
-        const netFlow = totalIncome - totalExpenseAll;
-
+        let totalIncome = 0;
+        let totalExpense = 0;
         const catTotals = {};
-        allExpenses.forEach(function (t) {
-          catTotals[t.category] = (catTotals[t.category] || 0) + t.amount;
+        const modeTotals = { UPI: 0, Cash: 0, Card: 0 };
+        const dayExpenseTotals = {};
+
+        periodTxs.forEach(function (tx) {
+          const amt = Number(tx.amount) || 0;
+          if (tx.type === 'income') {
+            totalIncome += amt;
+          } else {
+            totalExpense += amt;
+            const c = tx.category || 'Other';
+            catTotals[c] = (catTotals[c] || 0) + amt;
+            const m = tx.paymentMode || 'UPI';
+            modeTotals[m] = (modeTotals[m] || 0) + amt;
+            if (!highlightedCategory || highlightedCategory === c) {
+              dayExpenseTotals[tx.date] = (dayExpenseTotals[tx.date] || 0) + amt;
+            }
+          }
         });
 
         const sortedCats = Object.keys(catTotals).map(function (catId) {
           return {
             id: catId,
             amount: catTotals[catId],
-            meta: getCategoryMeta(catId)
+            meta: getCategoryMeta(catId),
+            pct: totalExpense > 0 ? Math.round((catTotals[catId] / totalExpense) * 100) : 0
           };
         }).sort(function (a, b) { return b.amount - a.amount; });
 
@@ -5267,67 +5298,65 @@
           highlightedCategory = null;
         }
 
+        const netFlow = totalIncome - totalExpense;
+        const radius = 54;
+        const circumference = 2 * Math.PI * radius;
+        let cumulativeLen = 0;
+
+        const arcsSvg = sortedCats.length > 0
+          ? sortedCats.map(function (item) {
+              const frac = totalExpense > 0 ? (item.amount / totalExpense) : 0;
+              const segLen = Math.max(4, frac * circumference);
+              const dashArray = Math.max(2, segLen - 3) + ' ' + circumference;
+              const dashOffset = -cumulativeLen;
+              cumulativeLen += segLen;
+              const isSelected = highlightedCategory === item.id;
+              const isDimmed = highlightedCategory && !isSelected;
+              return '<circle class="donut-seg-arc" data-cat="' + escapeHtml(item.id) + '" cx="71" cy="71" r="' + radius + '" fill="none" stroke="' + item.meta.color + '" stroke-width="' + (isSelected ? 18 : 14) + '" stroke-linecap="round" stroke-dasharray="' + dashArray + '" stroke-dashoffset="' + dashOffset + '" opacity="' + (isDimmed ? '0.34' : '1') + '" />';
+            }).join('')
+          : '<circle cx="71" cy="71" r="' + radius + '" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="14" />';
+
+        const activeCatObj = highlightedCategory ? sortedCats.find(function (c) { return c.id === highlightedCategory; }) : null;
+        const centerEmoji = activeCatObj ? activeCatObj.meta.emoji : '\uD83D\uDCCA';
+        const centerPct = activeCatObj ? (activeCatObj.pct + '%') : (sortedCats.length + ' Cat' + (sortedCats.length === 1 ? '' : 's'));
+        const centerSub = activeCatObj ? activeCatObj.id : 'SPENDING';
+
+        const catPillsHtml = sortedCats.map(function (item) {
+          const sel = highlightedCategory === item.id;
+          return '<button type="button" class="analytics-cat-pill' + (sel ? ' selected' : '') + '" data-cat="' + escapeHtml(item.id) + '">' +
+            '<span class="analytics-pill-dot" style="background:' + item.meta.color + ';"></span>' +
+            '<span>' + item.meta.emoji + ' ' + escapeHtml(item.id) + ' (' + item.pct + '%)</span>' +
+          '</button>';
+        }).join('');
+
         const donutWrap = document.getElementById('donutChartWrap');
         if (donutWrap) {
-          const r = 52;
-          const circ = 2 * Math.PI * r;
-          let offset = 0;
-          let arcsHtml = '';
-
-          if (sortedCats.length === 0 || totalExpenseAll <= 0) {
-            arcsHtml = '<circle cx="71" cy="71" r="' + r + '" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="14" />';
-          } else {
-            sortedCats.forEach(function (item) {
-              const frac = item.amount / totalExpenseAll;
-              const segLen = Math.max(4, frac * circ - (sortedCats.length > 1 ? 3 : 0));
-              const isSelected = highlightedCategory === item.id;
-              const dimmed = highlightedCategory && !isSelected;
-              arcsHtml += '<circle class="donut-seg-arc" data-cat="' + escapeHtml(item.id) + '" cx="71" cy="71" r="' + r + '" fill="none" ' +
-                'stroke="' + item.meta.color + '" stroke-width="' + (isSelected ? '17' : '14') + '" stroke-linecap="round" ' +
-                'stroke-dasharray="' + segLen.toFixed(2) + ' ' + circ.toFixed(2) + '" ' +
-                'stroke-dashoffset="' + (-offset).toFixed(2) + '" ' +
-                'style="opacity:' + (dimmed ? '0.35' : '1') + ';" />';
-              offset += frac * circ;
-            });
-          }
-
-          const activeItem = highlightedCategory ? sortedCats.find(function (c) { return c.id === highlightedCategory; }) : null;
-          const centerEmoji = activeItem ? activeItem.meta.emoji : '\uD83D\uDCCA';
-          const centerPct = activeItem && totalExpenseAll > 0 ? (Math.round((activeItem.amount / totalExpenseAll) * 100) + '%') : String(sortedCats.length);
-          const centerSub = activeItem ? activeItem.id : (sortedCats.length === 1 ? 'Category' : 'Categories');
-
-          const catPillsHtml = sortedCats.map(function (item) {
-            const sel = highlightedCategory === item.id;
-            const pct = totalExpenseAll > 0 ? Math.round((item.amount / totalExpenseAll) * 100) : 0;
-            return '<button type="button" class="analytics-cat-pill' + (sel ? ' selected' : '') + '" data-cat="' + escapeHtml(item.id) + '">' +
-              '<span class="analytics-pill-dot" style="background:' + item.meta.color + ';"></span>' +
-              '<span>' + item.meta.emoji + ' ' + escapeHtml(item.id) + ' \u00B7 ' + pct + '%</span>' +
-            '</button>';
-          }).join('');
-
           donutWrap.innerHTML =
             '<div class="analytics-glass-card">' +
               '<div class="analytics-ring-row">' +
                 '<div class="donut-ring-box">' +
-                  '<svg class="donut-ring-svg" viewBox="0 0 142 142">' + arcsHtml + '</svg>' +
+                  '<svg class="donut-ring-svg" viewBox="0 0 142 142">' +
+                    '<circle cx="71" cy="71" r="' + radius + '" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="14" />' +
+                    arcsSvg +
+                  '</svg>' +
                   '<div class="donut-center-info">' +
-                    '<div class="donut-center-emoji">' + centerEmoji + '</div>' +
-                    '<div class="donut-center-pct tabular">' + centerPct + '</div>' +
-                    '<div class="donut-center-sub">' + escapeHtml(centerSub) + '</div>' +
+                    '<span class="donut-center-emoji">' + centerEmoji + '</span>' +
+                    '<span class="donut-center-pct tabular">' + escapeHtml(centerPct) + '</span>' +
+                    '<span class="donut-center-sub">' + escapeHtml(centerSub) + '</span>' +
                   '</div>' +
                 '</div>' +
                 '<div class="analytics-flow-col">' +
                   '<div class="flow-glass-tile">' +
-                    '<span class="flow-tile-label">\u2199 Income</span>' +
+                    '<span class="flow-tile-label" style="color:#6EE7B7;">\u2199 Income</span>' +
                     '<span class="flow-tile-val tabular" style="color:#6EE7B7;">' + formatMoney(totalIncome) + '</span>' +
                   '</div>' +
                   '<div class="flow-glass-tile">' +
-                    '<span class="flow-tile-label">\u2197 Spent</span>' +
-                    '<span class="flow-tile-val tabular" style="color:#FDA4AF;">' + formatMoney(totalExpenseAll) + '</span>' +
+                    '<span class="flow-tile-label" style="color:#FDA4AF;">\u2197 Spent</span>' +
+                    '<span class="flow-tile-val tabular" style="color:#FDA4AF;">' + formatMoney(totalExpense) + '</span>' +
                   '</div>' +
                   '<div class="flow-glass-tile">' +
-                    '<span class="flow-tile-label">\u2726 Net</span>' +
-                    '<span class="flow-tile-val tabular" style="color:' + (netFlow >= 0 ? '#93C5FD' : '#FDA4AF') + ';">' + (netFlow < 0 ? '-' : '+') + formatMoney(Math.abs(netFlow)) + '</span>' +
+                    '<span class="flow-tile-label" style="color:#A5F3FC;">\u2726 Net</span>' +
+                    '<span class="flow-tile-val tabular" style="color:' + (netFlow >= 0 ? '#A5F3FC' : '#FDA4AF') + ';">' + (netFlow < 0 ? '-' : '+') + formatMoney(Math.abs(netFlow)) + '</span>' +
                   '</div>' +
                 '</div>' +
               '</div>' +
@@ -5337,98 +5366,103 @@
           donutWrap.querySelectorAll('[data-cat]').forEach(function (el) {
             el.addEventListener('click', function () {
               const cid = el.dataset.cat;
-              highlightedCategory = (highlightedCategory === cid) ? null : cid;
-              renderInsightsView();
+              highlightedCategory = highlightedCategory === cid ? null : cid;
+              renderInsights();
             });
           });
         }
 
-        const visibleExpenses = highlightedCategory
-          ? allExpenses.filter(function (t) { return t.category === highlightedCategory; })
-          : allExpenses;
-        const visibleSpent = visibleExpenses.reduce(function (s, t) { return s + t.amount; }, 0);
-
-        document.getElementById('insightsSheetHeading').textContent = highlightedCategory ? highlightedCategory : 'Expenses';
-        document.getElementById('kpiSpent').innerHTML = formatMoneySplit(visibleSpent);
-
-        const uniqueDays = {};
-        visibleExpenses.forEach(function (t) { uniqueDays[t.date] = true; });
-        const daysSpan = insightsPeriod === '7d' ? 7 : (insightsPeriod === 'month' ? Math.max(1, new Date().getDate()) : Math.max(1, Object.keys(uniqueDays).length));
-        document.getElementById('kpiAvg').textContent = formatMoney(Math.round(visibleSpent / daysSpan));
-        document.getElementById('kpiIncome').textContent = formatMoney(totalIncome);
-
-        const dayMap = {};
-        visibleExpenses.forEach(function (t) {
-          dayMap[t.date] = (dayMap[t.date] || 0) + t.amount;
-        });
-        const highDay = Object.keys(dayMap).reduce(function (m, k) { return Math.max(m, dayMap[k]); }, 0);
-        document.getElementById('kpiHighDay').textContent = formatMoney(highDay);
-        document.getElementById('kpiTxCount').textContent = String(visibleExpenses.length);
+        const displayExpense = activeCatObj ? activeCatObj.amount : totalExpense;
+        document.getElementById('insightsSheetHeading').textContent = activeCatObj ? (activeCatObj.meta.emoji + ' ' + activeCatObj.id) : 'Expenses';
+        document.getElementById('kpiSpent').innerHTML = formatMoneySplit(displayExpense);
 
         const topCardsEl = document.getElementById('topCatCards');
         if (topCardsEl) {
-          const top2 = sortedCats.slice(0, 2);
-          topCardsEl.innerHTML = top2.map(function (item) {
-            const pct = totalExpenseAll > 0 ? Math.round((item.amount / totalExpenseAll) * 100) : 0;
-            return '<div class="top-cat-card" data-topcat="' + escapeHtml(item.id) + '" style="border-left:3.5px solid ' + item.meta.color + ';">' +
-              '<div class="top-cat-head"><span>' + item.meta.emoji + ' ' + escapeHtml(item.id) + '</span><span>' + pct + '%</span></div>' +
-              '<div class="top-cat-val tabular">' + formatMoney(item.amount) + '</div>' +
+          const topTwo = sortedCats.slice(0, 2);
+          topCardsEl.innerHTML = topTwo.map(function (c) {
+            return '<div class="top-cat-card" data-cat="' + escapeHtml(c.id) + '" style="border-left:3.5px solid ' + c.meta.color + ';">' +
+              '<div class="top-cat-head"><span>' + c.meta.emoji + ' ' + escapeHtml(c.id) + '</span><span>' + c.pct + '%</span></div>' +
+              '<div class="top-cat-val tabular">' + formatMoney(c.amount) + '</div>' +
             '</div>';
           }).join('');
-
-          topCardsEl.querySelectorAll('[data-topcat]').forEach(function (card) {
+          topCardsEl.querySelectorAll('.top-cat-card').forEach(function (card) {
             card.addEventListener('click', function () {
-              const cid = card.dataset.topcat;
-              highlightedCategory = (highlightedCategory === cid) ? null : cid;
-              renderInsightsView();
+              highlightedCategory = highlightedCategory === card.dataset.cat ? null : card.dataset.cat;
+              renderInsights();
             });
           });
         }
+
+        const uniqueDays = Object.keys(dayExpenseTotals);
+        const avgPerDay = uniqueDays.length > 0 ? Math.round(displayExpense / uniqueDays.length) : 0;
+        let highDay = 0;
+        uniqueDays.forEach(function (d) {
+          if (dayExpenseTotals[d] > highDay) highDay = dayExpenseTotals[d];
+        });
+
+        document.getElementById('kpiAvg').textContent = formatMoney(avgPerDay);
+        document.getElementById('kpiIncome').textContent = formatMoney(totalIncome);
+        document.getElementById('kpiHighDay').textContent = formatMoney(highDay);
+        document.getElementById('kpiTxCount').textContent = String(periodTxs.length);
 
         const legendEl = document.getElementById('categoryLegend');
         if (legendEl) {
           if (sortedCats.length === 0) {
-            legendEl.innerHTML = '<div style="font-size:13px;color:var(--text-secondary);">No expenses recorded in this period.</div>';
+            legendEl.innerHTML = '<p style="color:var(--text-secondary);font-size:13.5px;margin:0;">No expenses recorded for this period yet.</p>';
           } else {
-            legendEl.innerHTML = sortedCats.map(function (item) {
-              const pct = totalExpenseAll > 0 ? Math.round((item.amount / totalExpenseAll) * 100) : 0;
-              const isHl = highlightedCategory === item.id;
-              return '<div class="legend-item' + (isHl ? ' highlighted' : '') + '" data-legcat="' + escapeHtml(item.id) + '">' +
+            legendEl.innerHTML = sortedCats.map(function (c) {
+              const isHi = highlightedCategory === c.id;
+              return '<div class="legend-item' + (isHi ? ' highlighted' : '') + '" data-cat="' + escapeHtml(c.id) + '">' +
                 '<div class="legend-top">' +
-                  '<span class="legend-name"><span class="legend-dot" style="background:' + item.meta.color + ';"></span>' + item.meta.emoji + ' ' + escapeHtml(item.id) + '</span>' +
-                  '<span class="tabular" style="font-weight:700;">' + formatMoney(item.amount) + ' <span style="color:var(--text-secondary);font-weight:500;">(' + pct + '%)</span></span>' +
+                  '<span class="legend-name"><span class="legend-dot" style="background:' + c.meta.color + ';"></span>' + c.meta.emoji + ' ' + escapeHtml(c.id) + '</span>' +
+                  '<span class="tabular" style="font-weight:700;">' + formatMoney(c.amount) + ' <span style="color:var(--text-secondary);font-weight:600;">(' + c.pct + '%)</span></span>' +
                 '</div>' +
-                '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;background:' + item.meta.color + ';"></div></div>' +
+                '<div class="progress-track"><div class="progress-fill" style="width:' + c.pct + '%;background:' + c.meta.color + ';"></div></div>' +
               '</div>';
             }).join('');
 
-            legendEl.querySelectorAll('[data-legcat]').forEach(function (row) {
+            legendEl.querySelectorAll('.legend-item').forEach(function (row) {
               row.addEventListener('click', function () {
-                const cid = row.dataset.legcat;
-                highlightedCategory = (highlightedCategory === cid) ? null : cid;
-                renderInsightsView();
+                highlightedCategory = highlightedCategory === row.dataset.cat ? null : row.dataset.cat;
+                renderInsights();
               });
             });
           }
         }
 
         const barWrap = document.getElementById('barChartWrap');
+        const trendTitle = document.getElementById('trendChartTitle');
+        if (trendTitle) {
+          trendTitle.textContent = activeCatObj ? ('Daily ' + activeCatObj.id + ' (7 Days)') : 'Daily Spending Trend (7 Days)';
+        }
         if (barWrap) {
           const days = [];
-          for (let i = -6; i <= 0; i++) {
-            const iso = offsetDateISO(i);
-            const dt = new Date();
-            dt.setDate(dt.getDate() + i);
-            const lbl = dt.toLocaleDateString('en-IN', { weekday: 'short' }).slice(0, 2);
-            days.push({ iso: iso, label: lbl, total: dayMap[iso] || 0 });
+          let maxVal = 0;
+          for (let i = 6; i >= 0; i--) {
+            const iso = offsetDateISO(-i);
+            let sum = 0;
+            state.transactions.forEach(function (tx) {
+              if (tx.date === iso && tx.type === 'expense') {
+                if (!highlightedCategory || tx.category === highlightedCategory) {
+                  sum += Number(tx.amount) || 0;
+                }
+              }
+            });
+            if (sum > maxVal) maxVal = sum;
+            const dObj = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+            days.push({
+              label: dObj.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2),
+              val: sum
+            });
           }
-          const maxVal = days.reduce(function (m, d) { return Math.max(m, d.total); }, 1);
+
+          const barColor = activeCatObj ? activeCatObj.meta.color : 'var(--accent)';
           barWrap.innerHTML = days.map(function (d) {
-            const hPct = d.total > 0 ? Math.max(8, Math.round((d.total / maxVal) * 100)) : 0;
-            const shortVal = d.total >= 1000 ? (Math.round(d.total / 100) / 10 + 'k') : (d.total > 0 ? String(Math.round(d.total)) : '');
+            const pct = maxVal > 0 ? Math.max(d.val > 0 ? 8 : 0, Math.round((d.val / maxVal) * 100)) : 0;
+            const shortVal = d.val >= 1000 ? (Math.round(d.val / 100) / 10 + 'k') : (d.val > 0 ? String(Math.round(d.val)) : '');
             return '<div class="bar-col">' +
               '<div class="bar-val tabular">' + shortVal + '</div>' +
-              '<div class="bar-track-wrap"><div class="bar-rect" style="height:' + hPct + '%;background:var(--accent);"></div></div>' +
+              '<div class="bar-track-wrap"><div class="bar-rect" style="height:' + pct + '%;background:' + barColor + ';"></div></div>' +
               '<div class="bar-label">' + d.label + '</div>' +
             '</div>';
           }).join('');
@@ -5438,13 +5472,10 @@
         if (payWrap) {
           const modes = ['UPI', 'Cash', 'Card'];
           payWrap.innerHTML = modes.map(function (m) {
-            const sum = visibleExpenses.filter(function (t) { return (t.paymentMode || 'UPI') === m; }).reduce(function (s, t) { return s + t.amount; }, 0);
-            const pct = visibleSpent > 0 ? Math.round((sum / visibleSpent) * 100) : 0;
+            const val = modeTotals[m] || 0;
+            const pct = totalExpense > 0 ? Math.round((val / totalExpense) * 100) : 0;
             return '<div>' +
-              '<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:4px;">' +
-                '<span>' + m + '</span>' +
-                '<span class="tabular">' + formatMoney(sum) + ' (' + pct + '%)</span>' +
-              '</div>' +
+              '<div class="legend-top"><span style="font-weight:700;">' + m + '</span><span class="tabular" style="font-weight:700;">' + formatMoney(val) + ' (' + pct + '%)</span></div>' +
               '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;background:var(--accent);"></div></div>' +
             '</div>';
           }).join('');
@@ -5452,7 +5483,7 @@
       }
 
       /* ============================================================
-         SETTINGS & BACKUP CONTROLS
+         SETTINGS, BACKUP EXPORT/IMPORT & TOASTS
       ============================================================ */
       function populateSettingsForm() {
         document.getElementById('settingCurrency').value = state.settings.currency || 'INR';
@@ -5466,7 +5497,7 @@
         document.getElementById('settingTheme').value = state.settings.theme || 'dark';
       }
 
-      function triggerDownload(filename, content, mimeType) {
+      function downloadFile(filename, content, mimeType) {
         const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -5474,95 +5505,84 @@
         a.download = filename;
         document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        setTimeout(function () {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 120);
       }
 
-      /* ============================================================
-         iOS SECTION TRANSITIONS, TOAST & ACTION SHEET
-      ============================================================ */
-      const TAB_ORDER = ['home', 'insights', 'settings'];
-
-      function renderActiveView() {
-        if (activeTab === 'home') {
-          renderHeroSummary();
-          renderQuickPresets();
-          renderTransactionsList();
-        } else if (activeTab === 'insights') {
-          renderInsightsView();
-        } else if (activeTab === 'settings') {
-          populateSettingsForm();
+      function exportCSV() {
+        if (state.transactions.length === 0) {
+          showToast('No transactions to export');
+          return;
         }
-      }
-
-      function switchTab(nextTab) {
-        if (!nextTab || nextTab === activeTab) return;
-        const prevTab = activeTab;
-        const prevIdx = TAB_ORDER.indexOf(prevTab);
-        const nextIdx = TAB_ORDER.indexOf(nextTab);
-        const isPush = nextIdx > prevIdx;
-
-        const prevEl = document.getElementById('view-' + prevTab);
-        const nextEl = document.getElementById('view-' + nextTab);
-        activeTab = nextTab;
-
-        document.querySelectorAll('.tab-btn').forEach(function (btn) {
-          btn.classList.toggle('active', btn.dataset.tab === nextTab);
+        const header = ['Date', 'Type', 'Amount', 'Category', 'Note', 'PaymentMode'];
+        const rows = state.transactions.map(function (tx) {
+          return [
+            tx.date,
+            tx.type,
+            tx.amount,
+            '"' + String(tx.category || '').replace(/"/g, '""') + '"',
+            '"' + String(tx.note || '').replace(/"/g, '""') + '"',
+            tx.paymentMode || 'UPI'
+          ].join(',');
         });
-        const tabBar = document.querySelector('.tab-bar');
-        const activeTabBtn = tabBar ? tabBar.querySelector('.tab-btn.active') : null;
-        if (tabBar && activeTabBtn) {
-          moveLiquidGlassLens(tabBar, activeTabBtn, 'lens-dock');
-        }
+        downloadFile('personal_accountant_' + todayISO() + '.csv', [header.join(',')].concat(rows).join('\n'), 'text/csv;charset=utf-8;');
+        showToast('CSV exported');
+      }
 
-        renderActiveView();
+      function exportJSON() {
+        const payload = JSON.stringify({
+          app: 'Personal Accountant',
+          exportedAt: new Date().toISOString(),
+          settings: state.settings,
+          transactions: state.transactions
+        }, null, 2);
+        downloadFile('personal_accountant_backup_' + todayISO() + '.json', payload, 'application/json');
+        showToast('JSON backup downloaded');
+      }
 
-        if (prevEl && nextEl) {
-          const scrollY = window.scrollY || 0;
-          prevEl.style.top = scrollY + 'px';
-          prevEl.classList.remove('active');
-          prevEl.classList.add('ios-animating-out');
-
-          nextEl.classList.add('active', isPush ? 'ios-push-in-start' : 'ios-pop-in-start');
-
-          requestAnimationFrame(function () {
-            requestAnimationFrame(function () {
-              nextEl.classList.remove('ios-push-in-start', 'ios-pop-in-start');
-              nextEl.classList.add(isPush ? 'ios-push-in-active' : 'ios-pop-in-active');
-              prevEl.classList.add(isPush ? 'ios-push-out-active' : 'ios-pop-out-active');
+      function handleImportJSON(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const data = JSON.parse(String(reader.result || '{}'));
+            if (!data || !Array.isArray(data.transactions)) {
+              showToast('Invalid backup JSON file');
+              return;
+            }
+            const existingIds = {};
+            state.transactions.forEach(function (t) { existingIds[t.id] = true; });
+            let added = 0;
+            data.transactions.forEach(function (tx) {
+              if (tx && tx.amount > 0) {
+                const id = tx.id && !existingIds[tx.id] ? tx.id : ('tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+                existingIds[id] = true;
+                state.transactions.push({
+                  id: id,
+                  type: tx.type === 'income' ? 'income' : 'expense',
+                  amount: parseAmountValue(tx.amount),
+                  note: String(tx.note || 'Entry'),
+                  category: tx.category || 'Other',
+                  paymentMode: tx.paymentMode || 'UPI',
+                  date: tx.date || todayISO(),
+                  createdAt: tx.createdAt || Date.now()
+                });
+                added++;
+              }
             });
-          });
-
-          setTimeout(function () {
-            prevEl.classList.remove('ios-animating-out', 'ios-push-out-active', 'ios-pop-out-active');
-            prevEl.style.top = '';
-            nextEl.classList.remove('ios-push-in-active', 'ios-pop-in-active');
-            window.scrollTo(0, 0);
-            syncAllLiquidGlassLenses(true);
-          }, 370);
-        }
+            saveState();
+            renderActiveView();
+            showToast('Imported ' + added + ' transactions');
+          } catch (err) {
+            showToast('Could not read JSON file');
+          }
+        };
+        reader.readAsText(file);
       }
 
-      function showToast(message, undoFn) {
-        const toast = document.getElementById('toast');
-        const textEl = document.getElementById('toastText');
-        const undoBtn = document.getElementById('toastUndoBtn');
-        if (!toast || !textEl) return;
-
-        if (toastTimer) clearTimeout(toastTimer);
-        textEl.textContent = message;
-        lastUndo = typeof undoFn === 'function' ? undoFn : null;
-        if (undoBtn) {
-          undoBtn.style.display = lastUndo ? 'inline-block' : 'none';
-        }
-        toast.classList.add('show');
-        toastTimer = setTimeout(function () {
-          toast.classList.remove('show');
-          lastUndo = null;
-        }, 3600);
-      }
-
-      function openConfirmActionSheet(title, desc, okLabel, onConfirm) {
+      function openConfirmSheet(title, desc, okLabel, onConfirm) {
         document.getElementById('confirmActionTitle').textContent = title;
         document.getElementById('confirmActionDesc').textContent = desc;
         document.getElementById('confirmActionOk').textContent = okLabel || 'Confirm';
@@ -5570,342 +5590,483 @@
         document.getElementById('confirmActionModal').classList.add('open');
       }
 
-      function closeConfirmActionSheet() {
+      function closeConfirmSheet() {
         pendingConfirmCallback = null;
         document.getElementById('confirmActionModal').classList.remove('open');
       }
 
+      function showToast(message, undoCallback) {
+        const toast = document.getElementById('toast');
+        const textEl = document.getElementById('toastText');
+        const undoBtn = document.getElementById('toastUndoBtn');
+        if (!toast || !textEl) return;
+
+        if (toastTimer) clearTimeout(toastTimer);
+        textEl.textContent = message;
+
+        if (typeof undoCallback === 'function') {
+          undoBtn.style.display = 'inline-block';
+          undoBtn.onclick = function () {
+            toast.classList.remove('show');
+            undoCallback();
+          };
+        } else {
+          undoBtn.style.display = 'none';
+          undoBtn.onclick = null;
+        }
+
+        toast.classList.add('show');
+        toastTimer = setTimeout(function () {
+          toast.classList.remove('show');
+        }, undoCallback ? 4200 : 2400);
+      }
+
       /* ============================================================
-         EVENT BINDING & INITIALIZATION
+         NAVIGATION & SECTION TRANSITIONS
       ============================================================ */
-      function initEventListeners() {
-        document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
-        let lastTouchEnd = 0;
-        document.addEventListener('touchend', function (e) {
-          const now = Date.now();
-          if (now - lastTouchEnd <= 280) {
-            e.preventDefault();
-          }
-          lastTouchEnd = now;
-        }, { passive: false });
+      const TAB_ORDER = ['home', 'insights', 'settings'];
 
-        const stickyNav = document.getElementById('stickyGlassNav');
-        let lastStickyVisible = false;
-        let scrollTicking = false;
-        window.addEventListener('scroll', function () {
-          if (scrollTicking) return;
-          scrollTicking = true;
-          requestAnimationFrame(function () {
-            const shouldShow = (window.scrollY || 0) > 140;
-            if (shouldShow !== lastStickyVisible && stickyNav) {
-              lastStickyVisible = shouldShow;
-              stickyNav.classList.toggle('visible', shouldShow);
-            }
-            scrollTicking = false;
-          });
-        }, { passive: true });
+      function switchTab(nextTab, skipAnim) {
+        if (!nextTab || nextTab === activeTab) return;
+        const prevTab = activeTab;
+        activeTab = nextTab;
 
-        document.getElementById('stickyAddBtn').addEventListener('click', function () {
-          openConfirmCard({ type: 'expense', amount: '', note: '', category: 'Food & Drink', paymentMode: state.settings.defaultPayment || 'UPI', date: todayISO() }, []);
+        document.querySelectorAll('.tab-bar .tab-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.tab === nextTab);
         });
 
-        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        const dockBar = document.querySelector('.tab-bar');
+        const activeTabBtn = dockBar ? dockBar.querySelector('.tab-btn.active') : null;
+        if (dockBar && activeTabBtn) {
+          moveLiquidGlassLens(dockBar, activeTabBtn, 'lens-dock');
+        }
+
+        const stickyTitle = document.getElementById('stickyNavTitle');
+        if (stickyTitle) {
+          stickyTitle.textContent = nextTab === 'insights' ? 'Spending Analytics' : (nextTab === 'settings' ? 'Settings' : 'Personal Accountant');
+        }
+
+        const prevView = document.getElementById('view-' + prevTab);
+        const nextView = document.getElementById('view-' + nextTab);
+
+        renderActiveView();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+
+        if (!prevView || !nextView || skipAnim) {
+          document.querySelectorAll('.view').forEach(function (v) { v.classList.remove('active'); });
+          if (nextView) nextView.classList.add('active');
+          requestAnimationFrame(function () { syncAllLiquidGlassLenses(true); });
+          return;
+        }
+
+        const isForward = TAB_ORDER.indexOf(nextTab) > TAB_ORDER.indexOf(prevTab);
+        prevView.classList.remove('active');
+        prevView.classList.add('ios-animating-out');
+        nextView.classList.add('active', isForward ? 'ios-push-in-start' : 'ios-pop-in-start');
+
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            prevView.classList.add(isForward ? 'ios-push-out-active' : 'ios-pop-out-active');
+            nextView.classList.remove('ios-push-in-start', 'ios-pop-in-start');
+            nextView.classList.add(isForward ? 'ios-push-in-active' : 'ios-pop-in-active');
+            syncAllLiquidGlassLenses(true);
+          });
+        });
+
+        setTimeout(function () {
+          prevView.classList.remove('ios-animating-out', 'ios-push-out-active', 'ios-pop-out-active');
+          nextView.classList.remove('ios-push-in-active', 'ios-pop-in-active');
+        }, 380);
+      }
+
+      function renderActiveView() {
+        updateHeroDateKicker();
+        if (activeTab === 'home') {
+          renderHeroSummary();
+          renderQuickPresets();
+          renderTransactions();
+        } else if (activeTab === 'insights') {
+          renderInsights();
+        } else if (activeTab === 'settings') {
+          populateSettingsForm();
+        }
+      }
+
+      /* ============================================================
+         EVENT LISTENERS & BOOTSTRAP
+      ============================================================ */
+      function initEventListeners() {
+        // Tab bar buttons
+        document.querySelectorAll('.tab-bar .tab-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             switchTab(btn.dataset.tab);
           });
         });
 
+        // Sticky top glass navbar on scroll
+        const stickyNav = document.getElementById('stickyGlassNav');
+        window.addEventListener('scroll', function () {
+          if (!stickyNav) return;
+          stickyNav.classList.toggle('visible', window.scrollY > 130);
+        }, { passive: true });
+
+        const stickyAddBtn = document.getElementById('stickyAddBtn');
+        if (stickyAddBtn) {
+          stickyAddBtn.addEventListener('click', function () {
+            openConfirmCard({
+              type: 'expense',
+              amount: '',
+              note: '',
+              category: 'Food & Drink',
+              paymentMode: state.settings.defaultPayment || 'UPI',
+              date: todayISO()
+            }, []);
+          });
+        }
+
+        // Hero buttons
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        if (themeToggleBtn) {
+          themeToggleBtn.addEventListener('click', function () {
+            const isCurrentlyDark = document.documentElement.classList.contains('dark');
+            state.settings.theme = isCurrentlyDark ? 'light' : 'dark';
+            saveState();
+            applyTheme(state.settings.theme);
+            const sel = document.getElementById('settingTheme');
+            if (sel) sel.value = state.settings.theme;
+          });
+        }
+
+        const quickBudgetBtn = document.getElementById('quickBudgetBtn');
+        if (quickBudgetBtn) {
+          quickBudgetBtn.addEventListener('click', function () {
+            const inp = document.getElementById('modalBudgetInput');
+            if (inp) inp.value = state.settings.monthlyBudget ? String(state.settings.monthlyBudget) : '';
+            document.getElementById('budgetModal').classList.add('open');
+          });
+        }
+
+        const heroSummaryPill = document.getElementById('heroSummaryPill');
+        if (heroSummaryPill) {
+          heroSummaryPill.addEventListener('click', function () {
+            switchTab('insights');
+          });
+        }
+
+        // Quick + Income / - Expense pills
+        document.getElementById('quickIncomeBtn').addEventListener('click', function () {
+          openConfirmCard({
+            type: 'income',
+            amount: '',
+            note: '',
+            category: 'Income / Salary',
+            paymentMode: state.settings.defaultPayment || 'UPI',
+            date: todayISO()
+          }, []);
+        });
+
+        document.getElementById('quickExpenseBtn').addEventListener('click', function () {
+          openConfirmCard({
+            type: 'expense',
+            amount: '',
+            note: '',
+            category: 'Food & Drink',
+            paymentMode: state.settings.defaultPayment || 'UPI',
+            date: todayISO()
+          }, []);
+        });
+
+        document.getElementById('manualToggleBtn').addEventListener('click', function () {
+          openConfirmCard({
+            type: 'expense',
+            amount: '',
+            note: '',
+            category: 'Food & Drink',
+            paymentMode: state.settings.defaultPayment || 'UPI',
+            date: todayISO()
+          }, []);
+        });
+
+        // Quick text input & live preview
+        const quickInput = document.getElementById('quickInput');
+        if (quickInput) {
+          quickInput.addEventListener('input', updateLivePreview);
+          quickInput.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              handleParseTrigger();
+            }
+          });
+        }
+
+        const quickClearBtn = document.getElementById('quickClearBtn');
+        if (quickClearBtn) {
+          quickClearBtn.addEventListener('click', function () {
+            if (quickInput) quickInput.value = '';
+            updateQuickClearBtn();
+            hideLivePreview();
+          });
+        }
+
+        document.getElementById('parseBtn').addEventListener('click', handleParseTrigger);
+
+        const liveParsePreview = document.getElementById('liveParsePreview');
+        if (liveParsePreview) {
+          liveParsePreview.addEventListener('click', handleParseTrigger);
+        }
+
+        // Search & Filter drawer toggle
+        const toggleFilterBtn = document.getElementById('toggleSearchFilterBtn');
+        const filterDrawer = document.getElementById('searchFilterDrawer');
+        if (toggleFilterBtn && filterDrawer) {
+          toggleFilterBtn.addEventListener('click', function () {
+            const hidden = filterDrawer.style.display === 'none';
+            filterDrawer.style.display = hidden ? 'block' : 'none';
+            if (hidden) syncAllLiquidGlassLenses(true);
+          });
+        }
+
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+          searchInput.addEventListener('input', function () {
+            searchQuery = searchInput.value;
+            renderTransactions();
+          });
+        }
+
+        // Press-and-Hold Push-to-Talk Mic Button
         if (dockMicBtn) {
-          dockMicBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-          dockMicBtn.addEventListener('pointerdown', function (e) {
-            if (e.button !== undefined && e.button !== 0) return;
-            e.preventDefault();
-            activePointerId = e.pointerId;
-            try { dockMicBtn.setPointerCapture(e.pointerId); } catch (err) {}
+          dockMicBtn.addEventListener('pointerdown', function (ev) {
+            if (ev.button !== undefined && ev.button !== 0) return;
+            ev.preventDefault();
+            activePointerId = ev.pointerId;
+            try { dockMicBtn.setPointerCapture(ev.pointerId); } catch (e) {}
             beginMicHold();
           });
-          dockMicBtn.addEventListener('pointerup', function (e) {
-            if (activePointerId !== null && e.pointerId !== activePointerId) return;
+
+          dockMicBtn.addEventListener('pointerup', function (ev) {
+            if (activePointerId !== null && ev.pointerId !== activePointerId) return;
             finishMicHold();
           });
+
           dockMicBtn.addEventListener('pointercancel', function () {
             if (isMicHolding) finishMicHold();
           });
+
+          dockMicBtn.addEventListener('contextmenu', function (ev) {
+            ev.preventDefault();
+          });
         }
+
         window.addEventListener('pointerup', function () {
           if (isMicHolding) finishMicHold();
         });
+
         window.addEventListener('touchend', function () {
           if (isMicHolding) finishMicHold();
         }, { passive: true });
 
         if (voiceCancelBtn) {
-          voiceCancelBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
-            cancelMicHold();
-          });
+          voiceCancelBtn.addEventListener('click', cancelMicHold);
         }
 
         if (voiceSettingsBtn) {
-          voiceSettingsBtn.addEventListener('click', function (e) {
-            e.stopPropagation();
+          voiceSettingsBtn.addEventListener('click', function () {
             hideVoiceStatus(0);
             switchTab('settings');
           });
         }
 
-        document.getElementById('themeToggleBtn').addEventListener('click', function () {
-          const isCurrentlyDark = document.documentElement.classList.contains('dark');
-          state.settings.theme = isCurrentlyDark ? 'light' : 'dark';
-          saveState();
-          applyTheme(state.settings.theme);
-          populateSettingsForm();
-          syncAllLiquidGlassLenses(true);
-        });
-
-        document.getElementById('quickBudgetBtn').addEventListener('click', function () {
-          document.getElementById('modalBudgetInput').value = state.settings.monthlyBudget ? String(state.settings.monthlyBudget) : '';
-          document.getElementById('budgetModal').classList.add('open');
-        });
-
-        document.getElementById('heroSummaryPill').addEventListener('click', function () {
-          switchTab('insights');
-        });
-
-        document.getElementById('quickIncomeBtn').addEventListener('click', function () {
-          openConfirmCard({ type: 'income', amount: '', note: '', category: 'Income / Salary', paymentMode: state.settings.defaultPayment || 'UPI', date: todayISO() }, []);
-        });
-
-        document.getElementById('quickExpenseBtn').addEventListener('click', function () {
-          openConfirmCard({ type: 'expense', amount: '', note: '', category: 'Food & Drink', paymentMode: state.settings.defaultPayment || 'UPI', date: todayISO() }, []);
-        });
-
-        document.getElementById('manualToggleBtn').addEventListener('click', function () {
-          openConfirmCard({ type: 'expense', amount: '', note: '', category: 'Food & Drink', paymentMode: state.settings.defaultPayment || 'UPI', date: todayISO() }, []);
-        });
-
-        const quickInput = document.getElementById('quickInput');
-        quickInput.addEventListener('input', updateLivePreview);
-        quickInput.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            handleParseTrigger();
-          }
-        });
-        document.getElementById('quickClearBtn').addEventListener('click', function () {
-          quickInput.value = '';
-          updateQuickClearBtn();
-          hideLivePreview();
-          quickInput.focus();
-        });
-        document.getElementById('parseBtn').addEventListener('click', handleParseTrigger);
-        document.getElementById('liveParsePreview').addEventListener('click', handleParseTrigger);
-
-        document.getElementById('toggleSearchFilterBtn').addEventListener('click', function () {
-          const drawer = document.getElementById('searchFilterDrawer');
-          const hidden = drawer.style.display === 'none';
-          drawer.style.display = hidden ? 'block' : 'none';
-          if (hidden) syncAllLiquidGlassLenses(true);
-        });
-
-        document.getElementById('searchInput').addEventListener('input', function (e) {
-          searchQuery = e.target.value;
-          renderTransactionsList();
-        });
-
-        document.getElementById('confirmCancelBtn').addEventListener('click', function (e) {
-          e.stopPropagation();
+        // Review Modal controls
+        document.getElementById('confirmCancelBtn').addEventListener('click', function (ev) {
+          ev.stopPropagation();
           closeConfirmCard();
         });
-        document.getElementById('reviewModal').addEventListener('click', function (e) {
-          if (e.target === this) {
-            e.stopPropagation();
+
+        document.getElementById('reviewModal').addEventListener('click', function (ev) {
+          if (ev.target === ev.currentTarget) {
+            ev.stopPropagation();
             closeConfirmCard();
           }
         });
-        document.getElementById('typeExpenseBtn').addEventListener('click', function () { setReviewType('expense'); });
-        document.getElementById('typeIncomeBtn').addEventListener('click', function () { setReviewType('income'); });
+
+        document.getElementById('confirmNavSaveBtn').addEventListener('click', saveDraftFromModal);
+        document.getElementById('saveEntryBtn').addEventListener('click', saveDraftFromModal);
+        document.getElementById('aiMultiSaveAllBtn').addEventListener('click', saveAllAiEntriesFromModal);
+
+        document.getElementById('typeExpenseBtn').addEventListener('click', function () {
+          draftUserEdited = true;
+          setReviewType('expense');
+        });
+        document.getElementById('typeIncomeBtn').addEventListener('click', function () {
+          draftUserEdited = true;
+          setReviewType('income');
+        });
+
         document.querySelectorAll('#paymentModeGroup .seg-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
+            draftUserEdited = true;
             setReviewPaymentMode(btn.dataset.mode);
           });
         });
-        document.getElementById('saveEntryBtn').addEventListener('click', saveDraftFromModal);
-        document.getElementById('confirmNavSaveBtn').addEventListener('click', saveDraftFromModal);
-        document.getElementById('aiMultiSaveAllBtn').addEventListener('click', saveAllAiEntriesFromModal);
-        document.getElementById('entryAmount').addEventListener('input', function () { draftUserEdited = true; });
-        document.getElementById('entryNote').addEventListener('input', function () { draftUserEdited = true; });
 
-        document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
-        document.getElementById('editModal').addEventListener('click', function (e) {
-          if (e.target === this) closeEditModal();
+        ['entryAmount', 'entryNote', 'entryDate'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('input', function () { draftUserEdited = true; });
+          }
         });
+
+        // Edit Modal controls
+        document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+        document.getElementById('editModal').addEventListener('click', function (ev) {
+          if (ev.target === ev.currentTarget) closeEditModal();
+        });
+        document.getElementById('editNavSaveBtn').addEventListener('click', saveEditedEntry);
+        document.getElementById('updateEntryBtn').addEventListener('click', saveEditedEntry);
         document.getElementById('editTypeExpense').addEventListener('click', function () { setEditType('expense'); });
         document.getElementById('editTypeIncome').addEventListener('click', function () { setEditType('income'); });
-        document.getElementById('updateEntryBtn').addEventListener('click', saveEditedEntry);
-        document.getElementById('editNavSaveBtn').addEventListener('click', saveEditedEntry);
+
         document.getElementById('deleteEntryBtn').addEventListener('click', function () {
-          const id = editingId;
+          if (!editingId) return;
+          const targetId = editingId;
           closeEditModal();
-          if (id) deleteTransactionById(id);
+          deleteTransactionById(targetId);
         });
 
-        document.getElementById('confirmActionCancel').addEventListener('click', closeConfirmActionSheet);
-        document.getElementById('confirmActionOk').addEventListener('click', function () {
-          const fn = pendingConfirmCallback;
-          closeConfirmActionSheet();
-          if (typeof fn === 'function') fn();
-        });
-
+        // Budget Modal controls
         function saveBudgetFromModal() {
-          const val = Math.max(0, parseFloat(String(document.getElementById('modalBudgetInput').value || '0').replace(/,/g, '')) || 0);
+          const val = parseAmountValue(document.getElementById('modalBudgetInput').value);
           state.settings.monthlyBudget = val;
           saveState();
           document.getElementById('budgetModal').classList.remove('open');
-          renderActiveView();
-          showToast(val > 0 ? ('Monthly budget set to ' + formatMoney(val)) : 'Monthly budget hidden');
+          renderHeroSummary();
+          showToast(val > 0 ? ('Monthly budget set to ' + formatMoney(val)) : 'Monthly budget cleared');
         }
+
         document.getElementById('budgetModalCancel').addEventListener('click', function () {
           document.getElementById('budgetModal').classList.remove('open');
         });
-        document.getElementById('budgetModalSave').addEventListener('click', saveBudgetFromModal);
+        document.getElementById('budgetModal').addEventListener('click', function (ev) {
+          if (ev.target === ev.currentTarget) document.getElementById('budgetModal').classList.remove('open');
+        });
         document.getElementById('budgetNavSaveBtn').addEventListener('click', saveBudgetFromModal);
+        document.getElementById('budgetModalSave').addEventListener('click', saveBudgetFromModal);
 
+        // Confirm Action Sheet controls
+        document.getElementById('confirmActionCancel').addEventListener('click', closeConfirmSheet);
+        document.getElementById('confirmActionModal').addEventListener('click', function (ev) {
+          if (ev.target === ev.currentTarget) closeConfirmSheet();
+        });
+        document.getElementById('confirmActionOk').addEventListener('click', function () {
+          const fn = pendingConfirmCallback;
+          closeConfirmSheet();
+          if (typeof fn === 'function') fn();
+        });
+
+        // Insights Tab controls
         document.getElementById('insightsBackBtn').addEventListener('click', function () {
           switchTab('home');
         });
+
         document.getElementById('insightsResetCatBtn').addEventListener('click', function () {
           highlightedCategory = null;
-          renderInsightsView();
+          renderInsights();
         });
-        document.getElementById('insightsCyclePeriodBtn').addEventListener('click', function () {
-          const order = ['7d', 'month', 'all'];
-          insightsPeriod = order[(order.indexOf(insightsPeriod) + 1) % order.length];
-          const group = document.getElementById('insightsPeriodGroup');
-          let target = null;
-          group.querySelectorAll('.seg-btn').forEach(function (b) {
-            const match = b.dataset.period === insightsPeriod;
-            b.classList.toggle('active', match);
-            if (match) target = b;
-          });
-          if (target) moveLiquidGlassLens(group, target, 'lens-insights');
-          renderInsightsView();
-        });
+
         document.querySelectorAll('#insightsPeriodGroup .seg-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             insightsPeriod = btn.dataset.period;
-            const group = document.getElementById('insightsPeriodGroup');
-            group.querySelectorAll('.seg-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
-            moveLiquidGlassLens(group, btn, 'lens-insights');
-            renderInsightsView();
+            document.querySelectorAll('#insightsPeriodGroup .seg-btn').forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+            moveLiquidGlassLens(document.getElementById('insightsPeriodGroup'), btn, 'lens-insights');
+            renderInsights();
           });
         });
 
-        document.getElementById('settingCurrency').addEventListener('change', function (e) {
-          state.settings.currency = e.target.value;
+        document.getElementById('insightsCyclePeriodBtn').addEventListener('click', function () {
+          const order = ['7d', 'month', 'all'];
+          const next = order[(order.indexOf(insightsPeriod) + 1) % order.length];
+          const btn = document.querySelector('#insightsPeriodGroup .seg-btn[data-period="' + next + '"]');
+          if (btn) btn.click();
+        });
+
+        // Settings controls
+        document.getElementById('settingCurrency').addEventListener('change', function (ev) {
+          state.settings.currency = ev.target.value;
           saveState();
           renderActiveView();
         });
-        document.getElementById('settingLocale').addEventListener('change', function (e) {
-          state.settings.locale = e.target.value;
+
+        document.getElementById('settingLocale').addEventListener('change', function (ev) {
+          state.settings.locale = ev.target.value;
           saveState();
         });
-        document.getElementById('settingDefaultPayment').addEventListener('change', function (e) {
-          state.settings.defaultPayment = e.target.value;
+
+        document.getElementById('settingDefaultPayment').addEventListener('change', function (ev) {
+          state.settings.defaultPayment = ev.target.value;
           saveState();
         });
-        document.getElementById('settingBudget').addEventListener('change', function (e) {
-          state.settings.monthlyBudget = Math.max(0, parseFloat(String(e.target.value || '0').replace(/,/g, '')) || 0);
+
+        document.getElementById('settingBudget').addEventListener('change', function (ev) {
+          state.settings.monthlyBudget = parseAmountValue(ev.target.value);
           saveState();
+          renderHeroSummary();
           showToast('Budget updated');
         });
-        document.getElementById('settingAutoSave').addEventListener('change', function (e) {
-          state.settings.autoSaveVoice = e.target.checked;
+
+        document.getElementById('settingAutoSave').addEventListener('change', function (ev) {
+          state.settings.autoSaveVoice = ev.target.checked;
           saveState();
         });
-        document.getElementById('settingAiVoice').addEventListener('change', function (e) {
-          state.settings.aiVoiceEnabled = e.target.checked;
+
+        document.getElementById('settingAiVoice').addEventListener('change', function (ev) {
+          state.settings.aiVoiceEnabled = ev.target.checked;
           saveState();
         });
-        document.getElementById('settingGeminiKey').addEventListener('change', function (e) {
-          state.settings.geminiApiKey = e.target.value.trim();
+
+        document.getElementById('settingGeminiKey').addEventListener('change', function (ev) {
+          state.settings.geminiApiKey = ev.target.value.trim();
           saveState();
-          showToast(state.settings.geminiApiKey ? 'Gemini key saved locally' : 'Gemini key cleared');
+          showToast(state.settings.geminiApiKey ? 'Gemini key saved' : 'Gemini key cleared');
         });
-        document.getElementById('settingFontStyle').addEventListener('change', function (e) {
-          state.settings.fontStyle = e.target.value;
+
+        document.getElementById('settingFontStyle').addEventListener('change', function (ev) {
+          state.settings.fontStyle = ev.target.value;
           saveState();
           applyFontStyle(state.settings.fontStyle);
+          requestAnimationFrame(function () { syncAllLiquidGlassLenses(true); });
         });
+
         document.querySelectorAll('#colorThemeSwatches .color-swatch-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             state.settings.colorTheme = btn.dataset.ctheme;
             saveState();
             applyTheme(state.settings.theme);
-            syncAllLiquidGlassLenses(true);
           });
         });
-        document.getElementById('settingTheme').addEventListener('change', function (e) {
-          state.settings.theme = e.target.value;
+
+        document.getElementById('settingTheme').addEventListener('change', function (ev) {
+          state.settings.theme = ev.target.value;
           saveState();
           applyTheme(state.settings.theme);
-          syncAllLiquidGlassLenses(true);
         });
 
-        document.getElementById('exportCsvBtn').addEventListener('click', function () {
-          const header = 'Date,Type,Category,Note,Amount,Currency,PaymentMode\n';
-          const rows = state.transactions.map(function (t) {
-            return [
-              t.date,
-              t.type,
-              '"' + String(t.category || '').replace(/"/g, '""') + '"',
-              '"' + String(t.note || '').replace(/"/g, '""') + '"',
-              t.amount,
-              state.settings.currency,
-              t.paymentMode
-            ].join(',');
-          }).join('\n');
-          triggerDownload('personal-accountant-' + todayISO() + '.csv', header + rows, 'text/csv;charset=utf-8;');
-          showToast('CSV exported');
-        });
-
-        document.getElementById('exportJsonBtn').addEventListener('click', function () {
-          triggerDownload('personal-accountant-backup-' + todayISO() + '.json', JSON.stringify(state, null, 2), 'application/json');
-          showToast('JSON backup exported');
-        });
-
-        document.getElementById('importJsonInput').addEventListener('change', function (e) {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          const reader = new FileReader();
-          reader.onload = function () {
-            try {
-              const parsed = JSON.parse(String(reader.result || '{}'));
-              if (!parsed || !Array.isArray(parsed.transactions)) {
-                throw new Error('Invalid backup format');
-              }
-              state.transactions = parsed.transactions;
-              if (parsed.settings && typeof parsed.settings === 'object') {
-                state.settings = Object.assign({}, state.settings, parsed.settings);
-              }
-              saveState();
-              applyFontStyle(state.settings.fontStyle);
-              applyTheme(state.settings.theme);
-              renderActiveView();
-              showToast('Restored ' + state.transactions.length + ' transactions');
-            } catch (err) {
-              showToast('Invalid JSON backup file');
-            }
-          };
-          reader.readAsText(file);
-          e.target.value = '';
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+        document.getElementById('exportJsonBtn').addEventListener('click', exportJSON);
+        document.getElementById('importJsonInput').addEventListener('change', function (ev) {
+          if (ev.target.files && ev.target.files[0]) {
+            handleImportJSON(ev.target.files[0]);
+            ev.target.value = '';
+          }
         });
 
         document.getElementById('clearAllBtn').addEventListener('click', function () {
-          openConfirmActionSheet(
+          openConfirmSheet(
             'Clear All Transactions?',
-            'This will permanently remove all ' + state.transactions.length + ' saved entries from this device.',
-            'Clear All Data',
+            'This will permanently remove all saved entries from this device.',
+            'Delete All',
             function () {
               state.transactions = [];
               saveState();
@@ -5919,64 +6080,33 @@
           document.getElementById('iosGuideBody').classList.toggle('open');
         });
 
-        document.getElementById('toastUndoBtn').addEventListener('click', function () {
-          if (typeof lastUndo === 'function') {
-            const fn = lastUndo;
-            lastUndo = null;
-            document.getElementById('toast').classList.remove('show');
-            fn();
-          }
-        });
-
-        const shell = document.querySelector('.app-shell');
-        let swipeStartX = 0;
-        let swipeStartY = 0;
-        let swipeIgnored = false;
-        if (shell) {
-          shell.addEventListener('touchstart', function (e) {
-            if (e.touches.length !== 1) return;
-            const target = e.target;
-            swipeIgnored = Boolean(target && target.closest('input, select, textarea, .tx-row, .chip-scroll, .analytics-cat-pills, .modal-overlay.open'));
-            swipeStartX = e.touches[0].clientX;
-            swipeStartY = e.touches[0].clientY;
-          }, { passive: true });
-
-          shell.addEventListener('touchend', function (e) {
-            if (swipeIgnored || !e.changedTouches || e.changedTouches.length !== 1) return;
-            const dx = e.changedTouches[0].clientX - swipeStartX;
-            const dy = e.changedTouches[0].clientY - swipeStartY;
-            if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-              const idx = TAB_ORDER.indexOf(activeTab);
-              if (dx < 0 && idx < TAB_ORDER.length - 1) {
-                switchTab(TAB_ORDER[idx + 1]);
-              } else if (dx > 0 && idx > 0) {
-                switchTab(TAB_ORDER[idx - 1]);
-              }
-            }
-          }, { passive: true });
-        }
+        // Prevent pinch-to-zoom gestures on iOS Safari
+        document.addEventListener('gesturestart', function (ev) {
+          ev.preventDefault();
+        }, { passive: false });
 
         window.addEventListener('resize', function () {
           syncAllLiquidGlassLenses(true);
         });
       }
 
-      /* ============================================================
-         BOOT APPLICATION
-      ============================================================ */
       function bootApp() {
         try {
           loadState();
           initAppIcons();
-          applyFontStyle(state.settings.fontStyle);
-          applyTheme(state.settings.theme);
-          updateHeroDateKicker();
-          renderFilterPills();
+          applyFontStyle(state.settings.fontStyle || 'modern');
+          applyTheme(state.settings.theme || 'dark');
+          renderFilterControls();
           renderActiveView();
           initEventListeners();
           requestAnimationFrame(function () {
             syncAllLiquidGlassLenses(true);
           });
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(function () {
+              syncAllLiquidGlassLenses(true);
+            });
+          }
         } catch (err) {
           console.error('Personal Accountant boot error:', err);
         }
