@@ -111,10 +111,13 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      background-color: var(--sapphire-mid);
+    }
+
     html, body {
       margin: 0;
       padding: 0;
-      background-color: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
       font-size: 16px;
@@ -123,6 +126,22 @@
       -webkit-text-size-adjust: 100%;
       touch-action: manipulation;
       overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg);
+    }
+
+    /* Solid status-bar / Dynamic Island background fill so iOS never shows a white haze */
+    .ios-status-bar-fill {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: env(safe-area-inset-top, 0px);
+      background: var(--sapphire-mid);
+      z-index: 28;
+      pointer-events: none;
     }
 
     /* >= 16px font on ALL inputs so iOS Safari never auto-zooms */
@@ -2513,6 +2532,7 @@
   </style>
 </head>
 <body>
+  <div class="ios-status-bar-fill" aria-hidden="true"></div>
   <div class="app-shell">
     <!-- Sticky Transparent Liquid Glass Top Nav Bar (appears smoothly on scroll) -->
     <header class="sticky-glass-navbar" id="stickyGlassNav" aria-label="Floating navigation bar">
