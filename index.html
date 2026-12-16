@@ -3021,6 +3021,7 @@
       </div>
       <span class="voice-status-text" id="voiceStatusText">Listening…</span>
       <div class="voice-action-btns">
+        <button type="button" class="voice-stop-btn" id="voiceSettingsBtn" style="display:none;" aria-label="Open voice settings">Settings</button>
         <button type="button" class="voice-cancel-btn" id="voiceCancelBtn" style="display:none;" aria-label="Cancel voice input">✕</button>
       </div>
     </div>
@@ -3911,6 +3912,7 @@
       const voiceStatusTextEl = document.getElementById('voiceStatusText');
       const voiceWaveformEl = document.getElementById('voiceWaveform');
       const voiceCancelBtn = document.getElementById('voiceCancelBtn');
+      const voiceSettingsBtn = document.getElementById('voiceSettingsBtn');
 
       let isMicHolding = false;
       let micPressStartTime = 0;
@@ -3928,7 +3930,7 @@
       let voiceStatusHideTimer = null;
       let draftUserEdited = false;
 
-      function setVoiceStatus(text, isError, showCancel) {
+      function setVoiceStatus(text, isError, showCancel, showSettings) {
         if (!voiceStatusEl || !voiceStatusTextEl) return;
         if (voiceStatusHideTimer) {
           clearTimeout(voiceStatusHideTimer);
@@ -3943,6 +3945,9 @@
         if (voiceCancelBtn) {
           voiceCancelBtn.style.display = showCancel ? 'inline-flex' : 'none';
         }
+        if (voiceSettingsBtn) {
+          voiceSettingsBtn.style.display = showSettings ? 'inline-flex' : 'none';
+        }
       }
 
       function hideVoiceStatus(delayMs) {
@@ -3954,11 +3959,13 @@
         if (!delayMs || delayMs <= 0) {
           voiceStatusEl.classList.remove('visible', 'error');
           if (voiceWaveformEl) voiceWaveformEl.classList.remove('live-meter');
+          if (voiceSettingsBtn) voiceSettingsBtn.style.display = 'none';
           return;
         }
         voiceStatusHideTimer = setTimeout(function () {
           voiceStatusEl.classList.remove('visible', 'error');
           if (voiceWaveformEl) voiceWaveformEl.classList.remove('live-meter');
+          if (voiceSettingsBtn) voiceSettingsBtn.style.display = 'none';
           voiceStatusHideTimer = null;
         }, delayMs);
       }
@@ -4047,7 +4054,7 @@
           recorder.start();
           activeMediaRecorder = recorder;
           startLiveAudioMeter(stream);
-          setVoiceStatus('Recording voice\u2026 release when done', false, true);
+          setVoiceStatus('Recording voice\u2026 release when done', false, true, false);
           return true;
         } catch (err) {
           cleanupAudioResources();
@@ -4055,16 +4062,14 @@
         }
       }
 
-      function fallbackToKeyboardDictation() {
-        if (activeTab !== 'home') {
-          switchTab('home');
+      function showVoiceUnavailableNotice(reason) {
+        if (reason === 'denied') {
+          setVoiceStatus('Microphone blocked — allow mic permission in browser settings', true, false, false);
+          hideVoiceStatus(3600);
+          return;
         }
-        const qi = document.getElementById('quickInput');
-        if (qi) {
-          qi.focus();
-          setVoiceStatus('Tap the mic on your keyboard to dictate', false, false);
-          hideVoiceStatus(3200);
-        }
+        setVoiceStatus('Voice recognition unavailable here — add free Gemini key in Settings', true, false, true);
+        hideVoiceStatus(4200);
       }
 
       function playMicCue(isStart) {
@@ -4104,6 +4109,11 @@
         speechRecStarted = false;
         speechEndResolver = null;
 
+        // Dismiss any open on-screen keyboard so voice capture stays unobstructed
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
+
         const qi = document.getElementById('quickInput');
         if (qi) {
           qi.value = '';
@@ -4114,29 +4124,29 @@
         if (dockMicBtn) {
           dockMicBtn.classList.add('holding');
         }
-        setVoiceStatus('Listening… speak now, release when done', false, true);
+        setVoiceStatus('Listening… speak now, release when done', false, true, false);
 
-        const isStandaloneIos = window.navigator.standalone === true ||
-          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches && /iPad|iPhone|iPod/.test(navigator.userAgent));
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-        if (SpeechRec && !isStandaloneIos) {
+        if (SpeechRec) {
           let accumulatedFinal = '';
           let fellBackToAudio = false;
+          let triedDefaultLocale = false;
+          let activeLang = state.settings.locale || 'en-IN';
 
           const startRecognizerInstance = function () {
             if (!isMicHolding || fellBackToAudio) return;
             try {
               const rec = new SpeechRec();
-              rec.lang = state.settings.locale || 'en-IN';
+              rec.lang = activeLang;
               rec.interimResults = true;
-              rec.continuous = false;
+              rec.continuous = true;
               rec.maxAlternatives = 1;
 
               rec.onaudiostart = function () {
                 speechRecStarted = true;
                 if (isMicHolding && !capturedTranscript) {
-                  setVoiceStatus('🎙️ Listening… speak now', false, true);
+                  setVoiceStatus('🎙️ Listening… speak now', false, true, false);
                 }
               };
 
@@ -4163,14 +4173,16 @@
                     updateQuickClearBtn();
                   }
                   if (isMicHolding) {
-                    setVoiceStatus('"' + combined + '"', false, true);
+                    setVoiceStatus('"' + combined + '"', false, true, false);
                   }
                 }
               };
 
               rec.onend = function () {
-                if (isMicHolding && !fellBackToAudio) {
-                  startRecognizerInstance();
+                if (isMicHolding && !fellBackToAudio && speechRecStarted) {
+                  setTimeout(function () {
+                    if (isMicHolding && !fellBackToAudio) startRecognizerInstance();
+                  }, 100);
                   return;
                 }
                 if (typeof speechEndResolver === 'function') {
@@ -4185,6 +4197,13 @@
                 if ((errCode === 'no-speech' || errCode === 'aborted') && isMicHolding) {
                   return;
                 }
+                if ((errCode === 'language-not-supported' || errCode === 'service-not-allowed') && !triedDefaultLocale && isMicHolding) {
+                  triedDefaultLocale = true;
+                  activeLang = navigator.language || 'en-US';
+                  activeSpeechRec = null;
+                  startRecognizerInstance();
+                  return;
+                }
                 if (typeof speechEndResolver === 'function') {
                   const fn = speechEndResolver;
                   speechEndResolver = null;
@@ -4194,12 +4213,10 @@
                 fellBackToAudio = true;
                 activeSpeechRec = null;
 
-                if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+                if (errCode === 'not-allowed') {
                   isMicHolding = false;
                   if (dockMicBtn) dockMicBtn.classList.remove('holding');
-                  setVoiceStatus('Mic blocked — allow mic permission or use keyboard mic 🎤', true, false);
-                  hideVoiceStatus(3600);
-                  fallbackToKeyboardDictation();
+                  showVoiceUnavailableNotice('denied');
                   return;
                 }
 
@@ -4208,12 +4225,12 @@
                   if (!ok && isMicHolding) {
                     isMicHolding = false;
                     if (dockMicBtn) dockMicBtn.classList.remove('holding');
-                    fallbackToKeyboardDictation();
+                    showVoiceUnavailableNotice('unsupported');
                   }
                 } else {
                   isMicHolding = false;
                   if (dockMicBtn) dockMicBtn.classList.remove('holding');
-                  fallbackToKeyboardDictation();
+                  showVoiceUnavailableNotice('unsupported');
                 }
               };
 
@@ -4223,13 +4240,19 @@
               activeSpeechRec = null;
               if (!fellBackToAudio && isMicHolding) {
                 fellBackToAudio = true;
-                startDirectAudioCapture().then(function (ok) {
-                  if (!ok && isMicHolding) {
-                    isMicHolding = false;
-                    if (dockMicBtn) dockMicBtn.classList.remove('holding');
-                    fallbackToKeyboardDictation();
-                  }
-                });
+                if (getEffectiveGeminiKey() && state.settings.aiVoiceEnabled !== false) {
+                  startDirectAudioCapture().then(function (ok) {
+                    if (!ok && isMicHolding) {
+                      isMicHolding = false;
+                      if (dockMicBtn) dockMicBtn.classList.remove('holding');
+                      showVoiceUnavailableNotice('unsupported');
+                    }
+                  });
+                } else {
+                  isMicHolding = false;
+                  if (dockMicBtn) dockMicBtn.classList.remove('holding');
+                  showVoiceUnavailableNotice('unsupported');
+                }
               }
             }
           };
@@ -4249,7 +4272,7 @@
         if (isMicHolding) {
           isMicHolding = false;
           if (dockMicBtn) dockMicBtn.classList.remove('holding');
-          fallbackToKeyboardDictation();
+          showVoiceUnavailableNotice('unsupported');
         }
       }
 
@@ -4319,9 +4342,9 @@
         const qi = document.getElementById('quickInput');
         const initialText = (capturedTranscript || (qi ? qi.value : '') || '').trim();
 
-        if (heldMs < 200 && !initialText) {
+        if (heldMs < 180 && !initialText) {
           cancelMicHold();
-          setVoiceStatus('Press & hold mic button while speaking, then release', true, false);
+          setVoiceStatus('Press & hold mic button while speaking, then release', true, false, false);
           hideVoiceStatus(2400);
           return;
         }
@@ -4331,7 +4354,7 @@
         if (activeSpeechRec) {
           const rec = activeSpeechRec;
           activeSpeechRec = null;
-          setVoiceStatus(initialText ? ('"' + initialText + '"') : 'Processing speech…', false, false);
+          setVoiceStatus(initialText ? ('"' + initialText + '"') : 'Processing speech…', false, false, false);
 
           await new Promise(function (r) { setTimeout(r, 150); });
 
@@ -4382,7 +4405,7 @@
         }
 
         if (audioBlob && audioBlob.size > 120 && state.settings.aiVoiceEnabled !== false && getEffectiveGeminiKey()) {
-          setVoiceStatus('✨ Transcribing audio…', false, false);
+          setVoiceStatus('✨ Transcribing audio…', false, false, false);
           try {
             const b64 = await blobToBase64(audioBlob);
             if (token !== activeParseToken) return;
@@ -4416,12 +4439,8 @@
         }
 
         hideVoiceStatus(0);
-        if (audioBlob && !getEffectiveGeminiKey()) {
-          fallbackToKeyboardDictation();
-        } else {
-          setVoiceStatus('No speech detected — hold mic clearly or use keyboard mic 🎤', true, false);
-          hideVoiceStatus(3000);
-        }
+        setVoiceStatus('No speech detected — hold mic button while speaking', true, false, false);
+        hideVoiceStatus(2800);
       }
 
       function handleParsedVoiceEntries(entries, rawTranscript) {
@@ -5624,6 +5643,14 @@
           voiceCancelBtn.addEventListener('click', function (e) {
             e.stopPropagation();
             cancelMicHold();
+          });
+        }
+
+        if (voiceSettingsBtn) {
+          voiceSettingsBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            hideVoiceStatus(0);
+            switchTab('settings');
           });
         }
 
