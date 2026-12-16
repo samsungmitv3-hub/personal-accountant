@@ -3922,10 +3922,12 @@
       let micPressStartTime = 0;
       let activeMediaRecorder = null;
       let activeAudioChunks = [];
+      let cachedAudioStream = null;
       let activeAudioStream = null;
       let activeAudioCtx = null;
       let sharedCueCtx = null;
       let meterRafId = null;
+      let persistentSpeechRec = null;
       let activeSpeechRec = null;
       let speechEndResolver = null;
       let speechRecStarted = false;
@@ -3987,7 +3989,7 @@
         }
         if (activeAudioStream) {
           try {
-            activeAudioStream.getTracks().forEach(function (t) { t.stop(); });
+            activeAudioStream.getAudioTracks().forEach(function (t) { t.enabled = false; });
           } catch (e) {}
           activeAudioStream = null;
         }
@@ -3996,6 +3998,15 @@
             if (activeAudioCtx.state !== 'closed') activeAudioCtx.close();
           } catch (e) {}
           activeAudioCtx = null;
+        }
+      }
+
+      function releaseCachedAudioStream() {
+        if (cachedAudioStream) {
+          try {
+            cachedAudioStream.getTracks().forEach(function (t) { t.stop(); });
+          } catch (e) {}
+          cachedAudioStream = null;
         }
       }
 
@@ -4032,11 +4043,19 @@
           return false;
         }
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          let stream = cachedAudioStream;
+          const hasLiveTrack = stream && stream.getAudioTracks().some(function (t) {
+            return t.readyState === 'live';
+          });
+          if (!hasLiveTrack) {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            cachedAudioStream = stream;
+          }
           if (!isMicHolding) {
-            stream.getTracks().forEach(function (t) { t.stop(); });
+            stream.getAudioTracks().forEach(function (t) { t.enabled = false; });
             return false;
           }
+          stream.getAudioTracks().forEach(function (t) { t.enabled = true; });
           activeAudioStream = stream;
           activeAudioChunks = [];
 
@@ -4061,6 +4080,7 @@
           setVoiceStatus('Recording voice\u2026 release when done', false, true, false);
           return true;
         } catch (err) {
+          cachedAudioStream = null;
           cleanupAudioResources();
           return false;
         }
@@ -4140,7 +4160,10 @@
           const startRecognizerInstance = function () {
             if (!isMicHolding || fellBackToAudio) return;
             try {
-              const rec = new SpeechRec();
+              if (!persistentSpeechRec) {
+                persistentSpeechRec = new SpeechRec();
+              }
+              const rec = persistentSpeechRec;
               rec.lang = activeLang;
               rec.interimResults = true;
               rec.continuous = true;
@@ -4203,6 +4226,7 @@
                 if ((errCode === 'language-not-supported' || errCode === 'service-not-allowed') && !triedDefaultLocale && isMicHolding) {
                   triedDefaultLocale = true;
                   activeLang = navigator.language || 'en-US';
+                  persistentSpeechRec = null;
                   activeSpeechRec = null;
                   startRecognizerInstance();
                   return;
@@ -4240,6 +4264,7 @@
               activeSpeechRec = rec;
               rec.start();
             } catch (e) {
+              persistentSpeechRec = null;
               activeSpeechRec = null;
               if (!fellBackToAudio && isMicHolding) {
                 fellBackToAudio = true;
@@ -6108,6 +6133,8 @@
         window.addEventListener('resize', function () {
           syncAllLiquidGlassLenses(true);
         });
+
+        window.addEventListener('pagehide', releaseCachedAudioStream);
       }
 
       function bootApp() {
