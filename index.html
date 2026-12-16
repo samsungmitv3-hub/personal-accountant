@@ -746,16 +746,6 @@
       color: #FEF3C7;
     }
 
-    .voice-status.visible {
-      display: flex;
-    }
-
-    .voice-status.error {
-      background: var(--amber-soft);
-      border-color: rgba(217, 119, 6, 0.28);
-      color: var(--amber);
-    }
-
     .voice-waveform {
       display: flex;
       align-items: center;
@@ -2910,7 +2900,7 @@
               </span>
               <div class="settings-row-label">
                 <span class="settings-row-title">Font Style</span>
-                <span class="settings-row-sub">App typography & numbers</span>
+                <span class="settings-row-sub">App typography &amp; numbers</span>
               </div>
             </div>
             <select id="settingFontStyle" class="settings-select" aria-label="Font style">
@@ -2955,7 +2945,7 @@
           </div>
         </div>
 
-        <div class="section-label">Data Safety & Backup</div>
+        <div class="section-label">Data Safety &amp; Backup</div>
         <div class="settings-group">
           <div class="settings-row settings-row-clickable" id="exportCsvBtn" style="cursor:pointer;">
             <div class="settings-row-left">
@@ -3228,11 +3218,11 @@
       const LEGACY_STORAGE_KEY = 'voicespend_v1';
 
       const CURRENCIES = {
-        INR: '₹',
+        INR: '\u20B9',
         USD: '$',
-        EUR: '€',
-        GBP: '£',
-        JPY: '¥',
+        EUR: '\u20AC',
+        GBP: '\u00A3',
+        JPY: '\u00A5',
         AUD: 'A$',
         SGD: 'S$',
         CAD: 'C$',
@@ -3242,70 +3232,70 @@
       const CATEGORIES = [
         {
           id: 'Food & Drink',
-          emoji: '☕',
+          emoji: '\u2615',
           color: '#F59E0B',
           bg: 'rgba(245, 158, 11, 0.14)',
           keywords: ['food', 'coffee', 'tea', 'chai', 'lunch', 'dinner', 'breakfast', 'tiffin', 'tiffen', 'idli', 'dosa', 'thali', 'paratha', 'canteen', 'snack', 'snacks', 'pizza', 'burger', 'biryani', 'meal', 'restaurant', 'cafe', 'swiggy', 'zomato', 'drink', 'juice', 'bakery', 'water bottle']
         },
         {
           id: 'Transport',
-          emoji: '🚆',
+          emoji: '\uD83D\uDE86',
           color: '#2563EB',
           bg: 'rgba(37, 99, 235, 0.14)',
           keywords: ['auto', 'cab', 'taxi', 'uber', 'ola', 'rapido', 'bus', 'train', 'metro', 'fastag', 'parking', 'toll', 'flight', 'ticket', 'travel', 'commute', 'ride']
         },
         {
           id: 'Fuel',
-          emoji: '⛽',
+          emoji: '\u26FD',
           color: '#0891B2',
           bg: 'rgba(8, 145, 178, 0.14)',
           keywords: ['fuel', 'petrol', 'diesel', 'cng', 'ev charge', 'ev charging', 'bunk', 'petrol pump', 'gas station', 'hpcl', 'bpcl', 'iocl', 'indian oil', 'shell', 'nayara', 'refuel', 'tank full', 'full tank']
         },
         {
           id: 'Groceries',
-          emoji: '🛒',
+          emoji: '\uD83D\uDED2',
           color: '#16A34A',
           bg: 'rgba(22, 163, 74, 0.14)',
           keywords: ['grocery', 'groceries', 'kirana', 'vegetables', 'veggies', 'sabzi', 'fruits', 'milk', 'curd', 'bread', 'eggs', 'supermarket', 'blinkit', 'zepto', 'instamart', 'bigbasket', 'rice', 'flour', 'oil']
         },
         {
           id: 'Shopping',
-          emoji: '🛍️',
+          emoji: '\uD83D\uDECD\uFE0F',
           color: '#7C3AED',
           bg: 'rgba(124, 58, 237, 0.14)',
           keywords: ['shopping', 'clothes', 'shirt', 'shoes', 'amazon', 'flipkart', 'myntra', 'dress', 'bag', 'gift', 'electronics', 'gadget', 'book']
         },
         {
           id: 'Bills & Utilities',
-          emoji: '⚡',
+          emoji: '\u26A1',
           color: '#4F46E5',
           bg: 'rgba(79, 70, 229, 0.14)',
           keywords: ['bill', 'bills', 'electricity', 'eb', 'water', 'gas', 'cylinder', 'wifi', 'internet', 'broadband', 'recharge', 'dth', 'mobile', 'phone', 'rent', 'maintenance', 'maid', 'subscription', 'netflix', 'spotify']
         },
         {
           id: 'Health',
-          emoji: '❤️',
+          emoji: '\u2764\uFE0F',
           color: '#E11D48',
           bg: 'rgba(225, 29, 72, 0.14)',
           keywords: ['health', 'medicine', 'medicines', 'medical', 'tablet', 'syrup', 'pharmacy', 'doctor', 'hospital', 'clinic', 'gym', 'fitness', 'dental', 'test', 'checkup', 'sport']
         },
         {
           id: 'Entertainment',
-          emoji: '🎬',
+          emoji: '\uD83C\uDFAC',
           color: '#EA580C',
           bg: 'rgba(234, 88, 12, 0.14)',
           keywords: ['movie', 'movies', 'cinema', 'game', 'gaming', 'concert', 'event', 'outing', 'park', 'show', 'fun']
         },
         {
           id: 'Income / Salary',
-          emoji: '💰',
+          emoji: '\uD83D\uDCB0',
           color: '#16A34A',
           bg: 'rgba(22, 163, 74, 0.16)',
           keywords: ['salary', 'income', 'bonus', 'freelance', 'refund', 'cashback', 'dividend', 'interest', 'payout']
         },
         {
           id: 'Other',
-          emoji: '📌',
+          emoji: '\uD83D\uDCCC',
           color: '#64748B',
           bg: 'rgba(100, 116, 139, 0.15)',
           keywords: []
@@ -3513,7 +3503,7 @@
         if (labelEl) {
           labelEl.textContent = palette.name;
         }
-        document.querySelectorAll('#colorThemeSwatches .color-swatch-btn').forEach(btn => {
+        document.querySelectorAll('#colorThemeSwatches .color-swatch-btn').forEach(function (btn) {
           btn.classList.toggle('active', btn.dataset.ctheme === (state.settings.colorTheme || 'indigo'));
         });
       }
@@ -3543,15 +3533,7 @@
       }
 
       function getCurrencySymbol() {
-        return CURRENCIES[state.settings.currency] || '₹';
-      }
-
-      function formatNumberGrouped(num) {
-        const locale = state.settings.currency === 'INR' ? 'en-IN' : 'en-US';
-        return Number(num || 0).toLocaleString(locale, {
-          minimumFractionDigits: 0,
-          maximumFractionDigits: 2
-        });
+        return CURRENCIES[state.settings.currency] || '\u20B9';
       }
 
       function formatMoney(amount, showDecimals) {
@@ -3641,7 +3623,7 @@
       }
 
       function getCategoryMeta(catId) {
-        return CATEGORIES.find(c => c.id === catId) || CATEGORIES[CATEGORIES.length - 1];
+        return CATEGORIES.find(function (c) { return c.id === catId; }) || CATEGORIES[CATEGORIES.length - 1];
       }
 
       /* ============================================================
@@ -3688,7 +3670,7 @@
 
       function detectCategory(lowerText, type) {
         if (type === 'income') {
-          const incCat = CATEGORIES.find(c => c.id === 'Income / Salary');
+          const incCat = CATEGORIES.find(function (c) { return c.id === 'Income / Salary'; });
           if (incCat) return incCat.id;
         }
         for (let i = 0; i < CATEGORIES.length; i++) {
@@ -3710,7 +3692,6 @@
         const normalized = wordsToDigits(original);
         const lower = normalized.toLowerCase();
 
-        // Detect transaction type
         let type = forcedType || 'expense';
         if (!forcedType) {
           if (/\b(received|salary|income|credited|earned|bonus|refund|cashback|got paid|freelance)\b/i.test(lower) || /^\+/.test(original)) {
@@ -3718,7 +3699,6 @@
           }
         }
 
-        // Detect payment mode
         let paymentMode = state.settings.defaultPayment || 'UPI';
         if (/\b(upi|gpay|google pay|phonepe|paytm|bhim|qr|scan|online)\b/i.test(lower)) {
           paymentMode = 'UPI';
@@ -3728,7 +3708,6 @@
           paymentMode = 'Card';
         }
 
-        // Detect date
         let date = todayISO();
         if (/\byesterday\b/i.test(lower)) {
           date = offsetDateISO(-1);
@@ -3736,11 +3715,14 @@
           date = offsetDateISO(-2);
         }
 
-        // Extract numeric amount
+        const currPrefixRx = new RegExp('(?:\\u20B9|\\$|\\u20AC|\\u00A3|\\u00A5|rs\\.?|inr|rupees?)\\s*(\\d+(?:,\\d{3})*(?:\\.\\d{1,2})?)', 'i');
+        const currSuffixRx = new RegExp('(\\d+(?:,\\d{3})*(?:\\.\\d{1,2})?)\\s*(?:\\u20B9|\\$|\\u20AC|\\u00A3|\\u00A5|rs\\.?|inr|rupees?|bucks)\\b', 'i');
+        const anyNumRx = new RegExp('(\\d+(?:,\\d{3})*(?:\\.\\d{1,2})?)');
+
         let amount = 0;
-        const currAmtMatch = normalized.match(/(?:₹|\$|€|£|¥|rs\.?|inr|rupees?)\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)/i);
-        const suffixAmtMatch = normalized.match(/(\d+(?:,\d{3})*(?:\.\d{1,2})?)\s*(?:₹|\$|€|£|¥|rs\.?|inr|rupees?|bucks)\b/i);
-        const anyNumMatch = normalized.match(/(\d+(?:,\d{3})*(?:\.\d{1,2})?)/);
+        const currAmtMatch = normalized.match(currPrefixRx);
+        const suffixAmtMatch = normalized.match(currSuffixRx);
+        const anyNumMatch = normalized.match(anyNumRx);
 
         if (currAmtMatch) {
           amount = parseAmountValue(currAmtMatch[1]);
@@ -3750,11 +3732,13 @@
           amount = parseAmountValue(anyNumMatch[1]);
         }
 
-        // Clean note text
+        const stripCurrRx = new RegExp('(?:\\u20B9|\\$|\\u20AC|\\u00A3|\\u00A5|rs\\.?|inr|rupees?|bucks)', 'gi');
+        const stripStopRx = new RegExp('\\b(upi|gpay|google pay|phonepe|paytm|bhim|cash|credit card|debit card|card|by|via|using|through|paid|spent|for|on|to|at|received|from|today|yesterday|added|add|entry|expense|income)\\b', 'gi');
+
         let note = normalized
-          .replace(new RegExp('(?:\\u20B9|\\$|\\u20AC|\\u00A3|\\u00A5|rs\\.?|inr|rupees?|bucks)', 'gi'), ' ')
+          .replace(stripCurrRx, ' ')
           .replace(/\b\d+(?:,\d{3})*(?:\.\d{1,2})?\b/g, ' ')
-          .replace(/\b(upi|gpay|google pay|phonepe|paytm|bhim|cash|credit card|debit card|card|by|via|using|through|paid|spent|for|on|to|at|received|from|today|yesterday|added|add|entry|expense|income)\b/gi, ' ')
+          .replace(stripStopRx, ' ')
           .replace(/[^\w\s&/-]/g, ' ')
           .replace(/\s+/g, ' ')
           .trim();
@@ -3781,7 +3765,6 @@
       function parseMultipleLocalEntries(rawInput, forcedType) {
         const text = String(rawInput || '').trim();
         if (!text) return [];
-        // Split on connectors like "and", "&", ",", ";" when multiple numbers exist
         const parts = text.split(/\s*(?:,|\+|;|\band\b|\bthen\b|\balso\b)\s*/i).filter(Boolean);
         if (parts.length <= 1) {
           return [parseQuickEntry(text, forcedType)];
@@ -3918,20 +3901,6 @@
           reader.onerror = reject;
           reader.readAsDataURL(blob);
         });
-      }
-
-      async function smartParseText(rawText, forcedType) {
-        const localEntries = parseMultipleLocalEntries(rawText, forcedType);
-        if (state.settings.aiVoiceEnabled === false || !getEffectiveGeminiKey()) {
-          return localEntries;
-        }
-        try {
-          const aiData = await callGeminiAPI([{ text: rawText }], buildGeminiSystemPrompt());
-          const aiEntries = normalizeAiEntries(aiData, rawText, forcedType);
-          return aiEntries.length > 0 ? aiEntries : localEntries;
-        } catch (err) {
-          return localEntries;
-        }
       }
 
       /* ============================================================
@@ -4078,7 +4047,7 @@
           recorder.start();
           activeMediaRecorder = recorder;
           startLiveAudioMeter(stream);
-          setVoiceStatus('Recording voice… release when done', false, true);
+          setVoiceStatus('Recording voice\u2026 release when done', false, true);
           return true;
         } catch (err) {
           cleanupAudioResources();
@@ -4093,7 +4062,7 @@
         const qi = document.getElementById('quickInput');
         if (qi) {
           qi.focus();
-          setVoiceStatus('Tap the 🎤 mic on your keyboard to dictate', false, false);
+          setVoiceStatus('Tap the mic on your keyboard to dictate', false, false);
           hideVoiceStatus(3200);
         }
       }
@@ -4152,87 +4121,132 @@
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
         if (SpeechRec && !isStandaloneIos) {
-          try {
-            const rec = new SpeechRec();
-            rec.lang = state.settings.locale || 'en-IN';
-            rec.interimResults = true;
-            rec.continuous = true;
-            rec.maxAlternatives = 1;
+          let accumulatedFinal = '';
+          let fellBackToAudio = false;
 
-            let finalChunk = '';
-            rec.onaudiostart = function () {
-              speechRecStarted = true;
-            };
-            rec.onresult = function (ev) {
-              speechRecStarted = true;
-              let interim = '';
-              for (let i = ev.resultIndex; i < ev.results.length; i++) {
-                const t = ev.results[i][0].transcript;
-                if (ev.results[i].isFinal) {
-                  finalChunk += ' ' + t;
+          const startRecognizerInstance = function () {
+            if (!isMicHolding || fellBackToAudio) return;
+            try {
+              const rec = new SpeechRec();
+              rec.lang = state.settings.locale || 'en-IN';
+              rec.interimResults = true;
+              rec.continuous = false;
+              rec.maxAlternatives = 1;
+
+              rec.onaudiostart = function () {
+                speechRecStarted = true;
+                if (isMicHolding && !capturedTranscript) {
+                  setVoiceStatus('🎙️ Listening… speak now', false, true);
+                }
+              };
+
+              rec.onspeechstart = function () {
+                speechRecStarted = true;
+              };
+
+              rec.onresult = function (ev) {
+                speechRecStarted = true;
+                let interim = '';
+                for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                  const t = ev.results[i][0].transcript;
+                  if (ev.results[i].isFinal) {
+                    accumulatedFinal = (accumulatedFinal + ' ' + t).trim();
+                  } else {
+                    interim += t;
+                  }
+                }
+                const combined = (accumulatedFinal + ' ' + interim).trim();
+                if (combined) {
+                  capturedTranscript = combined;
+                  if (qi) {
+                    qi.value = combined;
+                    updateQuickClearBtn();
+                  }
+                  if (isMicHolding) {
+                    setVoiceStatus('"' + combined + '"', false, true);
+                  }
+                }
+              };
+
+              rec.onend = function () {
+                if (isMicHolding && !fellBackToAudio) {
+                  startRecognizerInstance();
+                  return;
+                }
+                if (typeof speechEndResolver === 'function') {
+                  const fn = speechEndResolver;
+                  speechEndResolver = null;
+                  fn();
+                }
+              };
+
+              rec.onerror = async function (ev) {
+                const errCode = ev && ev.error ? String(ev.error) : '';
+                if ((errCode === 'no-speech' || errCode === 'aborted') && isMicHolding) {
+                  return;
+                }
+                if (typeof speechEndResolver === 'function') {
+                  const fn = speechEndResolver;
+                  speechEndResolver = null;
+                  fn();
+                }
+                if (!isMicHolding || fellBackToAudio || capturedTranscript) return;
+                fellBackToAudio = true;
+                activeSpeechRec = null;
+
+                if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+                  isMicHolding = false;
+                  if (dockMicBtn) dockMicBtn.classList.remove('holding');
+                  setVoiceStatus('Mic blocked — allow mic permission or use keyboard mic 🎤', true, false);
+                  hideVoiceStatus(3600);
+                  fallbackToKeyboardDictation();
+                  return;
+                }
+
+                if (getEffectiveGeminiKey() && state.settings.aiVoiceEnabled !== false) {
+                  const ok = await startDirectAudioCapture();
+                  if (!ok && isMicHolding) {
+                    isMicHolding = false;
+                    if (dockMicBtn) dockMicBtn.classList.remove('holding');
+                    fallbackToKeyboardDictation();
+                  }
                 } else {
-                  interim += t;
+                  isMicHolding = false;
+                  if (dockMicBtn) dockMicBtn.classList.remove('holding');
+                  fallbackToKeyboardDictation();
                 }
-              }
-              const combined = (finalChunk + ' ' + interim).trim();
-              if (combined) {
-                capturedTranscript = combined;
-                if (qi) {
-                  qi.value = combined;
-                  updateQuickClearBtn();
-                }
-                if (isMicHolding) {
-                  setVoiceStatus('"' + combined + '"', false, true);
-                }
-              }
-            };
-            rec.onend = function () {
-              if (typeof speechEndResolver === 'function') {
-                const fn = speechEndResolver;
-                speechEndResolver = null;
-                fn();
-              }
-            };
-            rec.onerror = async function () {
-              if (typeof speechEndResolver === 'function') {
-                const fn = speechEndResolver;
-                speechEndResolver = null;
-                fn();
-              }
-              if (!isMicHolding || speechRecStarted || activeMediaRecorder) return;
-              activeSpeechRec = null;
-              const ok = await startDirectAudioCapture();
-              if (!ok && isMicHolding) {
-                isMicHolding = false;
-                if (dockMicBtn) dockMicBtn.classList.remove('holding');
-                fallbackToKeyboardDictation();
-              }
-            };
-            rec.start();
-            activeSpeechRec = rec;
-            playMicCue(true);
+              };
 
-            setTimeout(async function () {
-              if (!isMicHolding || speechRecStarted || capturedTranscript || activeMediaRecorder) return;
-              try { rec.abort(); } catch (e) {}
+              activeSpeechRec = rec;
+              rec.start();
+            } catch (e) {
               activeSpeechRec = null;
-              const ok = await startDirectAudioCapture();
-              if (!ok && isMicHolding) {
-                isMicHolding = false;
-                if (dockMicBtn) dockMicBtn.classList.remove('holding');
-                fallbackToKeyboardDictation();
+              if (!fellBackToAudio && isMicHolding) {
+                fellBackToAudio = true;
+                startDirectAudioCapture().then(function (ok) {
+                  if (!ok && isMicHolding) {
+                    isMicHolding = false;
+                    if (dockMicBtn) dockMicBtn.classList.remove('holding');
+                    fallbackToKeyboardDictation();
+                  }
+                });
               }
-            }, 340);
-            return;
-          } catch (e) {
-            activeSpeechRec = null;
-          }
+            }
+          };
+
+          startRecognizerInstance();
+          playMicCue(true);
+          return;
         }
 
         playMicCue(true);
 
-        const started = await startDirectAudioCapture();
-        if (!started && isMicHolding) {
+        if (state.settings.aiVoiceEnabled !== false && getEffectiveGeminiKey()) {
+          const started = await startDirectAudioCapture();
+          if (started) return;
+        }
+
+        if (isMicHolding) {
           isMicHolding = false;
           if (dockMicBtn) dockMicBtn.classList.remove('holding');
           fallbackToKeyboardDictation();
@@ -4285,7 +4299,7 @@
           const multiText = document.getElementById('aiMultiText');
           if (multiBanner && multiText) {
             if (extraAiEntries.length > 0) {
-              multiText.textContent = '✨ AI detected ' + (extraAiEntries.length + 1) + ' items';
+              multiText.textContent = '\u2728 AI detected ' + (extraAiEntries.length + 1) + ' items';
               multiBanner.classList.add('visible');
             } else {
               multiBanner.classList.remove('visible');
@@ -4302,7 +4316,10 @@
 
         if (dockMicBtn) dockMicBtn.classList.remove('holding', 'listening');
 
-        if (heldMs < 220 && !capturedTranscript) {
+        const qi = document.getElementById('quickInput');
+        const initialText = (capturedTranscript || (qi ? qi.value : '') || '').trim();
+
+        if (heldMs < 200 && !initialText) {
           cancelMicHold();
           setVoiceStatus('Press & hold mic button while speaking, then release', true, false);
           hideVoiceStatus(2400);
@@ -4311,19 +4328,22 @@
 
         playMicCue(false);
 
-        await new Promise(function (r) { setTimeout(r, 90); });
-
         if (activeSpeechRec) {
           const rec = activeSpeechRec;
           activeSpeechRec = null;
+          setVoiceStatus(initialText ? ('"' + initialText + '"') : 'Processing speech…', false, false);
+
+          await new Promise(function (r) { setTimeout(r, 150); });
+
           const endWait = new Promise(function (resolve) {
             speechEndResolver = resolve;
+            const maxWait = (capturedTranscript || (qi && qi.value.trim())) ? 250 : 900;
             setTimeout(function () {
               if (speechEndResolver === resolve) {
                 speechEndResolver = null;
                 resolve();
               }
-            }, 220);
+            }, maxWait);
           });
           try { rec.stop(); } catch (e) { speechEndResolver = null; }
           await endWait;
@@ -4350,8 +4370,8 @@
 
         const token = ++activeParseToken;
 
-        if (capturedTranscript && capturedTranscript.trim().length > 0) {
-          const finalTxt = capturedTranscript.trim();
+        const finalTxt = (capturedTranscript || (qi ? qi.value : '') || '').trim();
+        if (finalTxt.length > 0) {
           const localEntries = parseMultipleLocalEntries(finalTxt);
           hideVoiceStatus(0);
           handleParsedVoiceEntries(localEntries, finalTxt);
@@ -4373,7 +4393,6 @@
             if (token !== activeParseToken) return;
 
             const transcript = (aiRes && aiRes.transcript) ? String(aiRes.transcript).trim() : '';
-            const qi = document.getElementById('quickInput');
             if (qi && transcript) {
               qi.value = transcript;
               updateQuickClearBtn();
@@ -4433,7 +4452,7 @@
           hideLivePreview();
           renderActiveView();
           const summary = validEntries.length === 1
-            ? ('Saved ' + validEntries[0].note + ' · ' + formatMoney(validEntries[0].amount))
+            ? ('Saved ' + validEntries[0].note + ' \u00B7 ' + formatMoney(validEntries[0].amount))
             : ('Saved ' + validEntries.length + ' voice entries');
           showToast(summary, function () {
             state.transactions = state.transactions.filter(function (t) { return addedIds.indexOf(t.id) === -1; });
@@ -4531,7 +4550,7 @@
         }
       }
 
-      async function handleParseTrigger() {
+      function handleParseTrigger() {
         const qi = document.getElementById('quickInput');
         const raw = qi ? qi.value.trim() : '';
         if (!raw) {
@@ -4642,7 +4661,7 @@
         const multiText = document.getElementById('aiMultiText');
         if (multiBanner && multiText) {
           if (extraAiEntries.length > 0) {
-            multiText.textContent = '✨ AI detected ' + (extraAiEntries.length + 1) + ' items';
+            multiText.textContent = '\u2728 AI detected ' + (extraAiEntries.length + 1) + ' items';
             multiBanner.classList.add('visible');
           } else {
             multiBanner.classList.remove('visible');
@@ -4694,7 +4713,7 @@
         hideLivePreview();
         closeConfirmCard();
         renderActiveView();
-        showToast('Saved ' + tx.note + ' · ' + formatMoney(tx.amount), function () {
+        showToast('Saved ' + tx.note + ' \u00B7 ' + formatMoney(tx.amount), function () {
           state.transactions = state.transactions.filter(function (t) { return t.id !== tx.id; });
           saveState();
           renderActiveView();
@@ -4941,7 +4960,7 @@
         wrap.innerHTML = DEFAULT_PRESETS.map(function (p, idx) {
           const meta = getCategoryMeta(p.category);
           return '<button type="button" class="chip" data-preset="' + idx + '">' +
-            meta.emoji + ' ' + escapeHtml(p.note) + ' · ' + formatMoney(p.amount) +
+            meta.emoji + ' ' + escapeHtml(p.note) + ' \u00B7 ' + formatMoney(p.amount) +
           '</button>';
         }).join('');
 
@@ -5113,7 +5132,7 @@
         if (list.length === 0) {
           container.innerHTML =
             '<div class="empty-state">' +
-              '<div class="empty-emoji">🧾</div>' +
+              '<div class="empty-emoji">\uD83E\uDDFE</div>' +
               '<h3 class="empty-title">No transactions yet</h3>' +
               '<p class="empty-desc">Press &amp; hold the mic button to speak an expense, or tap + Income / - Expense above.</p>' +
               '<button type="button" class="btn btn-primary" id="emptyAddBtn" style="max-width:200px;margin:0 auto;">+ Add First Entry</button>' +
@@ -5153,8 +5172,8 @@
             const timeStr = formatTimeLabel(tx.createdAt);
             return '<div class="tx-row" data-id="' + escapeHtml(tx.id) + '">' +
               '<div class="tx-swipe-underlay">' +
-                '<button type="button" class="tx-swipe-btn edit" aria-label="Edit">✏️<span>Edit</span></button>' +
-                '<button type="button" class="tx-swipe-btn delete" aria-label="Delete">🗑️<span>Delete</span></button>' +
+                '<button type="button" class="tx-swipe-btn edit" aria-label="Edit">\u270F\uFE0F<span>Edit</span></button>' +
+                '<button type="button" class="tx-swipe-btn delete" aria-label="Delete">\uD83D\uDDD1\uFE0F<span>Delete</span></button>' +
               '</div>' +
               '<div class="tx-row-content ' + (isInc ? 'income' : 'expense') + '">' +
                 '<div class="tx-icon" style="background:' + meta.bg + ';">' + meta.emoji + '</div>' +
@@ -5229,7 +5248,6 @@
           highlightedCategory = null;
         }
 
-        // Multi-segment SVG Donut Ring + Cashflow Glass Card
         const donutWrap = document.getElementById('donutChartWrap');
         if (donutWrap) {
           const r = 52;
@@ -5255,7 +5273,7 @@
           }
 
           const activeItem = highlightedCategory ? sortedCats.find(function (c) { return c.id === highlightedCategory; }) : null;
-          const centerEmoji = activeItem ? activeItem.meta.emoji : '📊';
+          const centerEmoji = activeItem ? activeItem.meta.emoji : '\uD83D\uDCCA';
           const centerPct = activeItem && totalExpenseAll > 0 ? (Math.round((activeItem.amount / totalExpenseAll) * 100) + '%') : String(sortedCats.length);
           const centerSub = activeItem ? activeItem.id : (sortedCats.length === 1 ? 'Category' : 'Categories');
 
@@ -5264,7 +5282,7 @@
             const pct = totalExpenseAll > 0 ? Math.round((item.amount / totalExpenseAll) * 100) : 0;
             return '<button type="button" class="analytics-cat-pill' + (sel ? ' selected' : '') + '" data-cat="' + escapeHtml(item.id) + '">' +
               '<span class="analytics-pill-dot" style="background:' + item.meta.color + ';"></span>' +
-              '<span>' + item.meta.emoji + ' ' + escapeHtml(item.id) + ' · ' + pct + '%</span>' +
+              '<span>' + item.meta.emoji + ' ' + escapeHtml(item.id) + ' \u00B7 ' + pct + '%</span>' +
             '</button>';
           }).join('');
 
@@ -5281,15 +5299,15 @@
                 '</div>' +
                 '<div class="analytics-flow-col">' +
                   '<div class="flow-glass-tile">' +
-                    '<span class="flow-tile-label">↙ Income</span>' +
+                    '<span class="flow-tile-label">\u2199 Income</span>' +
                     '<span class="flow-tile-val tabular" style="color:#6EE7B7;">' + formatMoney(totalIncome) + '</span>' +
                   '</div>' +
                   '<div class="flow-glass-tile">' +
-                    '<span class="flow-tile-label">↗ Spent</span>' +
+                    '<span class="flow-tile-label">\u2197 Spent</span>' +
                     '<span class="flow-tile-val tabular" style="color:#FDA4AF;">' + formatMoney(totalExpenseAll) + '</span>' +
                   '</div>' +
                   '<div class="flow-glass-tile">' +
-                    '<span class="flow-tile-label">✦ Net</span>' +
+                    '<span class="flow-tile-label">\u2726 Net</span>' +
                     '<span class="flow-tile-val tabular" style="color:' + (netFlow >= 0 ? '#93C5FD' : '#FDA4AF') + ';">' + (netFlow < 0 ? '-' : '+') + formatMoney(Math.abs(netFlow)) + '</span>' +
                   '</div>' +
                 '</div>' +
@@ -5306,7 +5324,6 @@
           });
         }
 
-        // Filtered metrics below sheet
         const visibleExpenses = highlightedCategory
           ? allExpenses.filter(function (t) { return t.category === highlightedCategory; })
           : allExpenses;
@@ -5315,7 +5332,9 @@
         document.getElementById('insightsSheetHeading').textContent = highlightedCategory ? highlightedCategory : 'Expenses';
         document.getElementById('kpiSpent').innerHTML = formatMoneySplit(visibleSpent);
 
-        const daysSpan = insightsPeriod === '7d' ? 7 : (insightsPeriod === 'month' ? Math.max(1, new Date().getDate()) : Math.max(1, new Set(visibleExpenses.map(function (t) { return t.date; })).size));
+        const uniqueDays = {};
+        visibleExpenses.forEach(function (t) { uniqueDays[t.date] = true; });
+        const daysSpan = insightsPeriod === '7d' ? 7 : (insightsPeriod === 'month' ? Math.max(1, new Date().getDate()) : Math.max(1, Object.keys(uniqueDays).length));
         document.getElementById('kpiAvg').textContent = formatMoney(Math.round(visibleSpent / daysSpan));
         document.getElementById('kpiIncome').textContent = formatMoney(totalIncome);
 
@@ -5323,11 +5342,10 @@
         visibleExpenses.forEach(function (t) {
           dayMap[t.date] = (dayMap[t.date] || 0) + t.amount;
         });
-        const highDay = Object.values(dayMap).reduce(function (m, v) { return Math.max(m, v); }, 0);
+        const highDay = Object.keys(dayMap).reduce(function (m, k) { return Math.max(m, dayMap[k]); }, 0);
         document.getElementById('kpiHighDay').textContent = formatMoney(highDay);
         document.getElementById('kpiTxCount').textContent = String(visibleExpenses.length);
 
-        // Top 2 category cards
         const topCardsEl = document.getElementById('topCatCards');
         if (topCardsEl) {
           const top2 = sortedCats.slice(0, 2);
@@ -5348,7 +5366,6 @@
           });
         }
 
-        // Category Legend
         const legendEl = document.getElementById('categoryLegend');
         if (legendEl) {
           if (sortedCats.length === 0) {
@@ -5376,7 +5393,6 @@
           }
         }
 
-        // 7-Day Daily Spending Trend Bar Chart
         const barWrap = document.getElementById('barChartWrap');
         if (barWrap) {
           const days = [];
@@ -5399,7 +5415,6 @@
           }).join('');
         }
 
-        // Payment Modes Breakdown
         const payWrap = document.getElementById('paymentBreakdownWrap');
         if (payWrap) {
           const modes = ['UPI', 'Cash', 'Card'];
@@ -5545,7 +5560,6 @@
          EVENT BINDING & INITIALIZATION
       ============================================================ */
       function initEventListeners() {
-        // Prevent iOS Safari pinch & double-tap zoom
         document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
         let lastTouchEnd = 0;
         document.addEventListener('touchend', function (e) {
@@ -5556,7 +5570,6 @@
           lastTouchEnd = now;
         }, { passive: false });
 
-        // Sticky transparent glass navbar on scroll
         const stickyNav = document.getElementById('stickyGlassNav');
         let lastStickyVisible = false;
         let scrollTicking = false;
@@ -5577,14 +5590,12 @@
           openConfirmCard({ type: 'expense', amount: '', note: '', category: 'Food & Drink', paymentMode: state.settings.defaultPayment || 'UPI', date: todayISO() }, []);
         });
 
-        // Navigation dock tabs
         document.querySelectorAll('.tab-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             switchTab(btn.dataset.tab);
           });
         });
 
-        // Press-and-hold floating mic button
         if (dockMicBtn) {
           dockMicBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
           dockMicBtn.addEventListener('pointerdown', function (e) {
@@ -5602,6 +5613,12 @@
             if (isMicHolding) finishMicHold();
           });
         }
+        window.addEventListener('pointerup', function () {
+          if (isMicHolding) finishMicHold();
+        });
+        window.addEventListener('touchend', function () {
+          if (isMicHolding) finishMicHold();
+        }, { passive: true });
 
         if (voiceCancelBtn) {
           voiceCancelBtn.addEventListener('click', function (e) {
@@ -5610,7 +5627,6 @@
           });
         }
 
-        // Hero quick buttons
         document.getElementById('themeToggleBtn').addEventListener('click', function () {
           const isCurrentlyDark = document.documentElement.classList.contains('dark');
           state.settings.theme = isCurrentlyDark ? 'light' : 'dark';
@@ -5641,7 +5657,6 @@
           openConfirmCard({ type: 'expense', amount: '', note: '', category: 'Food & Drink', paymentMode: state.settings.defaultPayment || 'UPI', date: todayISO() }, []);
         });
 
-        // Quick input bar
         const quickInput = document.getElementById('quickInput');
         quickInput.addEventListener('input', updateLivePreview);
         quickInput.addEventListener('keydown', function (e) {
@@ -5659,7 +5674,6 @@
         document.getElementById('parseBtn').addEventListener('click', handleParseTrigger);
         document.getElementById('liveParsePreview').addEventListener('click', handleParseTrigger);
 
-        // Search & Filter drawer
         document.getElementById('toggleSearchFilterBtn').addEventListener('click', function () {
           const drawer = document.getElementById('searchFilterDrawer');
           const hidden = drawer.style.display === 'none';
@@ -5672,7 +5686,6 @@
           renderTransactionsList();
         });
 
-        // Review Modal events
         document.getElementById('confirmCancelBtn').addEventListener('click', function (e) {
           e.stopPropagation();
           closeConfirmCard();
@@ -5696,7 +5709,6 @@
         document.getElementById('entryAmount').addEventListener('input', function () { draftUserEdited = true; });
         document.getElementById('entryNote').addEventListener('input', function () { draftUserEdited = true; });
 
-        // Edit Modal events
         document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
         document.getElementById('editModal').addEventListener('click', function (e) {
           if (e.target === this) closeEditModal();
@@ -5711,7 +5723,6 @@
           if (id) deleteTransactionById(id);
         });
 
-        // Confirm Action Sheet events
         document.getElementById('confirmActionCancel').addEventListener('click', closeConfirmActionSheet);
         document.getElementById('confirmActionOk').addEventListener('click', function () {
           const fn = pendingConfirmCallback;
@@ -5719,7 +5730,6 @@
           if (typeof fn === 'function') fn();
         });
 
-        // Budget Modal events
         function saveBudgetFromModal() {
           const val = Math.max(0, parseFloat(String(document.getElementById('modalBudgetInput').value || '0').replace(/,/g, '')) || 0);
           state.settings.monthlyBudget = val;
@@ -5734,7 +5744,6 @@
         document.getElementById('budgetModalSave').addEventListener('click', saveBudgetFromModal);
         document.getElementById('budgetNavSaveBtn').addEventListener('click', saveBudgetFromModal);
 
-        // Insights events
         document.getElementById('insightsBackBtn').addEventListener('click', function () {
           switchTab('home');
         });
@@ -5765,7 +5774,6 @@
           });
         });
 
-        // Settings events
         document.getElementById('settingCurrency').addEventListener('change', function (e) {
           state.settings.currency = e.target.value;
           saveState();
@@ -5817,7 +5825,6 @@
           syncAllLiquidGlassLenses(true);
         });
 
-        // Backup & Export events
         document.getElementById('exportCsvBtn').addEventListener('click', function () {
           const header = 'Date,Type,Category,Note,Amount,Currency,PaymentMode\n';
           const rows = state.transactions.map(function (t) {
@@ -5885,7 +5892,6 @@
           document.getElementById('iosGuideBody').classList.toggle('open');
         });
 
-        // Toast Undo button
         document.getElementById('toastUndoBtn').addEventListener('click', function () {
           if (typeof lastUndo === 'function') {
             const fn = lastUndo;
@@ -5895,7 +5901,6 @@
           }
         });
 
-        // Horizontal swipe between sections on open screen areas
         const shell = document.querySelector('.app-shell');
         let swipeStartX = 0;
         let swipeStartY = 0;
@@ -5932,17 +5937,29 @@
       /* ============================================================
          BOOT APPLICATION
       ============================================================ */
-      loadState();
-      initAppIcons();
-      applyFontStyle(state.settings.fontStyle);
-      applyTheme(state.settings.theme);
-      updateHeroDateKicker();
-      renderFilterPills();
-      renderActiveView();
-      initEventListeners();
-      requestAnimationFrame(function () {
-        syncAllLiquidGlassLenses(true);
-      });
+      function bootApp() {
+        try {
+          loadState();
+          initAppIcons();
+          applyFontStyle(state.settings.fontStyle);
+          applyTheme(state.settings.theme);
+          updateHeroDateKicker();
+          renderFilterPills();
+          renderActiveView();
+          initEventListeners();
+          requestAnimationFrame(function () {
+            syncAllLiquidGlassLenses(true);
+          });
+        } catch (err) {
+          console.error('Personal Accountant boot error:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootApp);
+      } else {
+        bootApp();
+      }
     })();
   </script>
 </body>
