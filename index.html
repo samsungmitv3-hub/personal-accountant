@@ -3222,6 +3222,7 @@
       ============================================================ */
       const STORAGE_KEY = 'personal_accountant_v1';
       const LEGACY_STORAGE_KEY = 'voicespend_v1';
+      const MIC_PERM_STORAGE_KEY = 'pa_mic_permission_granted';
 
       const CURRENCIES = {
         INR: '\u20B9',
@@ -3909,7 +3910,7 @@
       }
 
       /* ============================================================
-         PRESS-AND-HOLD PUSH-TO-TALK VOICE ENGINE (ZERO-LAG)
+         PRESS-AND-HOLD PUSH-TO-TALK VOICE ENGINE (ONE-TIME PERMISSION)
       ============================================================ */
       const dockMicBtn = document.getElementById('dockMicBtn');
       const voiceStatusEl = document.getElementById('voiceStatus');
@@ -3935,6 +3936,76 @@
       let activePointerId = null;
       let voiceStatusHideTimer = null;
       let draftUserEdited = false;
+      let prewarmInProgress = false;
+
+      function isMicPermissionGrantedStored() {
+        try {
+          return localStorage.getItem(MIC_PERM_STORAGE_KEY) === '1';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function setMicPermissionGrantedStored(granted) {
+        try {
+          if (granted) {
+            localStorage.setItem(MIC_PERM_STORAGE_KEY, '1');
+          } else {
+            localStorage.removeItem(MIC_PERM_STORAGE_KEY);
+          }
+        } catch (e) {}
+      }
+
+      async function prewarmAudioStreamSilently() {
+        if (prewarmInProgress) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        const hasLiveTrack = cachedAudioStream && cachedAudioStream.getAudioTracks().some(function (t) {
+          return t.readyState === 'live';
+        });
+        if (hasLiveTrack) return;
+
+        prewarmInProgress = true;
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getAudioTracks().forEach(function (t) { t.enabled = isMicHolding; });
+          cachedAudioStream = stream;
+          setMicPermissionGrantedStored(true);
+        } catch (err) {
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+            setMicPermissionGrantedStored(false);
+          }
+        } finally {
+          prewarmInProgress = false;
+        }
+      }
+
+      function initPersistentMicPermission() {
+        if (navigator.permissions && typeof navigator.permissions.query === 'function') {
+          navigator.permissions.query({ name: 'microphone' }).then(function (status) {
+            if (status.state === 'granted') {
+              setMicPermissionGrantedStored(true);
+              prewarmAudioStreamSilently();
+            } else if (status.state === 'denied') {
+              setMicPermissionGrantedStored(false);
+            }
+            status.onchange = function () {
+              if (status.state === 'granted') {
+                setMicPermissionGrantedStored(true);
+                prewarmAudioStreamSilently();
+              } else {
+                setMicPermissionGrantedStored(false);
+                releaseCachedAudioStream();
+              }
+            };
+          }).catch(function () {
+            if (isMicPermissionGrantedStored()) {
+              prewarmAudioStreamSilently();
+            }
+          });
+        } else if (isMicPermissionGrantedStored()) {
+          prewarmAudioStreamSilently();
+        }
+      }
 
       function setVoiceStatus(text, isError, showCancel, showSettings) {
         if (!voiceStatusEl || !voiceStatusTextEl) return;
@@ -4051,6 +4122,7 @@
             stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             cachedAudioStream = stream;
           }
+          setMicPermissionGrantedStored(true);
           if (!isMicHolding) {
             stream.getAudioTracks().forEach(function (t) { t.enabled = false; });
             return false;
@@ -4081,6 +4153,9 @@
           return true;
         } catch (err) {
           cachedAudioStream = null;
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+            setMicPermissionGrantedStored(false);
+          }
           cleanupAudioResources();
           return false;
         }
@@ -4088,8 +4163,8 @@
 
       function showVoiceUnavailableNotice(reason) {
         if (reason === 'denied') {
-          setVoiceStatus('Microphone blocked — allow mic permission in browser settings', true, false, false);
-          hideVoiceStatus(3600);
+          setVoiceStatus('Mic blocked — tap Lock / aA in address bar → Microphone → Allow forever', true, false, false);
+          hideVoiceStatus(4200);
           return;
         }
         setVoiceStatus('Voice recognition unavailable here — add free Gemini key in Settings', true, false, true);
@@ -4171,6 +4246,7 @@
 
               rec.onaudiostart = function () {
                 speechRecStarted = true;
+                setMicPermissionGrantedStored(true);
                 if (isMicHolding && !capturedTranscript) {
                   setVoiceStatus('🎙️ Listening… speak now', false, true, false);
                 }
@@ -4178,10 +4254,12 @@
 
               rec.onspeechstart = function () {
                 speechRecStarted = true;
+                setMicPermissionGrantedStored(true);
               };
 
               rec.onresult = function (ev) {
                 speechRecStarted = true;
+                setMicPermissionGrantedStored(true);
                 let interim = '';
                 for (let i = ev.resultIndex; i < ev.results.length; i++) {
                   const t = ev.results[i][0].transcript;
@@ -4241,6 +4319,7 @@
                 activeSpeechRec = null;
 
                 if (errCode === 'not-allowed') {
+                  setMicPermissionGrantedStored(false);
                   isMicHolding = false;
                   if (dockMicBtn) dockMicBtn.classList.remove('holding');
                   showVoiceUnavailableNotice('denied');
@@ -6125,6 +6204,13 @@
           document.getElementById('iosGuideBody').classList.toggle('open');
         });
 
+        // Silently pre-warm granted mic stream on first user interaction if permission was previously granted
+        document.addEventListener('pointerdown', function () {
+          if (isMicPermissionGrantedStored()) {
+            prewarmAudioStreamSilently();
+          }
+        }, { passive: true, once: true });
+
         // Prevent pinch-to-zoom gestures on iOS Safari
         document.addEventListener('gesturestart', function (ev) {
           ev.preventDefault();
@@ -6133,8 +6219,6 @@
         window.addEventListener('resize', function () {
           syncAllLiquidGlassLenses(true);
         });
-
-        window.addEventListener('pagehide', releaseCachedAudioStream);
       }
 
       function bootApp() {
@@ -6146,6 +6230,7 @@
           renderFilterControls();
           renderActiveView();
           initEventListeners();
+          initPersistentMicPermission();
           requestAnimationFrame(function () {
             syncAllLiquidGlassLenses(true);
           });
